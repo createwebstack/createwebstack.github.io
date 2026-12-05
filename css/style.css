@@ -2360,3 +2360,19 @@ footer {
     }
 }
 
+
+/* FIX: MATCH BLUE HEADING TEXT SIZE WITH WHITE TEXT */
+
+.section-title h2 span {
+    display: inline;
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+
+    color: #38bdf8;
+
+    -webkit-text-fill-color: #38bdf8;
+}
+
+
