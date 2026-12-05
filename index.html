@@ -1197,8 +1197,36 @@
 
         });
 
+        
+/* HIDE FLOATING WHATSAPP WHEN FOOTER ENTERS VIEW */
+
+const footer = document.querySelector(".site-footer");
+const floatingButtons = document.querySelector(".floating-buttons");
+
+if (footer && floatingButtons) {
+
+    const footerObserver = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    floatingButtons.classList.add("footer-hidden");
+                } else {
+                    floatingButtons.classList.remove("footer-hidden");
+                }
+            });
+        },
+        {
+            threshold: 0
+        }
+    );
+
+    footerObserver.observe(footer);
+}
+
+
 
     </script>
+    
 
 
 </body>
