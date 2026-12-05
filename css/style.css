@@ -2285,3 +2285,49 @@ footer {
         font-size: 12.5vw;
     }
 }
+
+
+/* FIX: SHOW THE COMPLETE FOOTER WORDMARK */
+
+.footer-watermark {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow: visible;
+    white-space: nowrap;
+    text-align: center;
+
+    font-size: clamp(38px, 9.5vw, 165px);
+    letter-spacing: -0.075em;
+    line-height: 1;
+    padding: 0 5px 8px;
+}
+
+/* Keep the wordmark inside the screen on mobile */
+@media (max-width: 768px) {
+    .footer-watermark {
+        font-size: clamp(34px, 9vw, 68px);
+        letter-spacing: -0.075em;
+    }
+}
+
+@media (max-width: 380px) {
+    .footer-watermark {
+        font-size: 8.5vw;
+    }
+}
+
+/* WHATSAPP BUTTON: HIDE WHEN FOOTER IS REACHED */
+
+.floating-buttons {
+    transition: opacity 0.3s ease, visibility 0.3s ease,
+                transform 0.3s ease;
+}
+
+.floating-buttons.footer-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(15px);
+}
+
