@@ -1,0 +1,896 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #000000;
+    color: #ffffff;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #000000;
+    color: #ffffff;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+/* Consistent Glacier Blue supporting text styling with subtle letter-hugging glow */
+.glacier-copy {
+  color: #93CAFD;
+  text-shadow: 0 0 12px rgba(142, 197, 252, 0.2);
+}
+
+/* Natural, tight letter-born Glacier Blue illumination for opening display typography */
+.opening-title-glow {
+  text-shadow: 0 0 6px rgba(142, 197, 252, 0.09);
+}
+
+@media (min-width: 640px) {
+  .opening-title-glow {
+    text-shadow:
+      0 0 10px rgba(142, 197, 252, 0.14),
+      0 0 22px rgba(142, 197, 252, 0.07);
+  }
+}
+
+/* Crisp selected/highlighted Glacier Blue text treatment strictly for the word "Scroll" */
+.scroll-word-highlight {
+  display: inline-block;
+  color: #8EC5FC;
+  background: rgba(142, 197, 252, 0.16);
+  border-radius: 5px;
+  padding: 0.14em 0.42em 0.12em 0.46em;
+  margin-right: 0.22em;
+  box-shadow: inset 0 0 0 1px rgba(142, 197, 252, 0.28);
+  text-shadow: 0 0 4px rgba(142, 197, 252, 0.22);
+}
+
+/* Apple-inspired Liquid Glass floating navigation island */
+.liquid-glass {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(16, 22, 34, 0.74) 48%,
+    rgba(7, 10, 17, 0.84) 100%
+  );
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(142, 197, 252, 0.08),
+    0 12px 32px rgba(0, 0, 0, 0.56);
+}
+
+/* Slightly lighter glass blur on mobile viewports keeps 60fps touch scrolling on iOS/Android */
+@media (max-width: 767px) {
+  .liquid-glass {
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+  }
+}
+
+/* Lighter blur pass automatically applied on older/low-power mobile devices */
+html[data-perf-tier="low"] .liquid-glass {
+  background: linear-gradient(
+    180deg,
+    rgba(24, 30, 44, 0.9) 0%,
+    rgba(10, 14, 22, 0.94) 100%
+  );
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Clean, neutral individual Liquid Glass capsule for inactive nav items (zero permanent glow) */
+.liquid-glass-pill {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.055) 0%,
+    rgba(255, 255, 255, 0.015) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition:
+    background 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    color 220ms ease;
+}
+
+.liquid-glass-pill:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.11) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* Subtle Glacier Blue active-section glass highlight (only applied to the active item) */
+.liquid-glass-pill-active {
+  background: linear-gradient(
+    180deg,
+    rgba(170, 214, 255, 0.2) 0%,
+    rgba(142, 197, 252, 0.09) 100%
+  );
+  border: 1px solid rgba(142, 197, 252, 0.44);
+  box-shadow:
+    inset 0 1px 0 rgba(230, 244, 255, 0.3),
+    0 0 12px rgba(142, 197, 252, 0.14);
+  transition:
+    background 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    color 220ms ease;
+}
+
+/* Refined close-fitting Glacier Blue glow strictly for the main Hero PRICING button */
+.hero-pricing-glow {
+  background: linear-gradient(
+    180deg,
+    rgba(164, 212, 255, 0.14) 0%,
+    rgba(142, 197, 252, 0.05) 100%
+  );
+  border: 1px solid rgba(142, 197, 252, 0.68);
+  box-shadow:
+    inset 0 1px 0 rgba(226, 242, 255, 0.28),
+    0 0 12px rgba(142, 197, 252, 0.28),
+    0 0 22px rgba(142, 197, 252, 0.12);
+}
+
+.hero-pricing-glow:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(182, 222, 255, 0.22) 0%,
+    rgba(142, 197, 252, 0.1) 100%
+  );
+  border-color: rgba(176, 218, 255, 0.92);
+  box-shadow:
+    inset 0 1px 0 rgba(240, 248, 255, 0.38),
+    0 0 16px rgba(142, 197, 252, 0.4),
+    0 0 28px rgba(142, 197, 252, 0.18);
+}
+
+/* Individual Liquid Glass Glacier Blue Primary CTA Pill */
+.liquid-glass-cta {
+  background: linear-gradient(
+    180deg,
+    rgba(194, 228, 255, 0.96) 0%,
+    rgba(142, 197, 252, 0.9) 55%,
+    rgba(116, 180, 248, 0.94) 100%
+  );
+  border: 1px solid rgba(230, 244, 255, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    0 3px 16px rgba(142, 197, 252, 0.24);
+  transition:
+    background 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.liquid-glass-cta:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(214, 238, 255, 0.98) 0%,
+    rgba(162, 210, 255, 0.94) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 5px 22px rgba(142, 197, 252, 0.4);
+}
+
+@keyframes subtleSweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+}
+
+.animate-subtle-sweep {
+  animation: subtleSweep 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+/* ========================================================================= */
+/* PRICING EDITION FULL-CARD METALLIC SURFACES (Clean — Zero Decorative Dots)*/
+/* ========================================================================= */
+.pricing-card-bronze {
+  background-color: #090706;
+  background-image:
+    radial-gradient(ellipse 80% 58% at 12% 94%, rgba(212, 148, 100, 0.18) 0%, rgba(154, 98, 60, 0.05) 45%, transparent 74%),
+    radial-gradient(ellipse 75% 55% at 92% 8%, rgba(238, 192, 152, 0.16) 0%, rgba(184, 125, 82, 0.05) 45%, transparent 74%),
+    linear-gradient(135deg, rgba(64, 41, 26, 0.5) 0%, rgba(18, 13, 10, 0.95) 48%, rgba(10, 8, 7, 0.98) 78%, rgba(56, 36, 22, 0.44) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(246, 214, 184, 0.24),
+    inset 0 -1px 0 rgba(184, 125, 82, 0.14);
+}
+
+.pricing-card-silver {
+  background-color: #0B0D11;
+  background-image:
+    radial-gradient(ellipse 82% 60% at 12% 94%, rgba(206, 212, 222, 0.18) 0%, rgba(148, 156, 168, 0.06) 46%, transparent 75%),
+    radial-gradient(ellipse 82% 58% at 90% 8%, rgba(238, 242, 248, 0.2) 0%, rgba(184, 192, 204, 0.07) 46%, transparent 76%),
+    linear-gradient(135deg, rgba(66, 72, 82, 0.54) 0%, rgba(21, 24, 30, 0.95) 46%, rgba(12, 14, 19, 0.98) 76%, rgba(60, 66, 76, 0.48) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(204, 212, 222, 0.18);
+}
+
+.pricing-card-gold {
+  background-color: #0B0905;
+  background-image:
+    radial-gradient(ellipse 85% 62% at 12% 94%, rgba(232, 188, 92, 0.24) 0%, rgba(176, 134, 48, 0.08) 46%, transparent 76%),
+    radial-gradient(ellipse 82% 58% at 92% 8%, rgba(252, 228, 158, 0.22) 0%, rgba(206, 164, 72, 0.08) 46%, transparent 76%),
+    linear-gradient(135deg, rgba(84, 64, 24, 0.58) 0%, rgba(24, 19, 10, 0.94) 48%, rgba(13, 10, 6, 0.97) 76%, rgba(76, 58, 22, 0.5) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 190, 0.34),
+    inset 0 -1px 0 rgba(216, 174, 82, 0.2);
+}
+
+/* 3D Interactive Stage & Card Slab */
+.pricing-3d-stage {
+  perspective: 1180px;
+  perspective-origin: 50% 50%;
+}
+
+.pricing-3d-card {
+  transform-style: preserve-3d;
+  touch-action: pan-y;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ========================================================================= */
+/* 100% GPU-COMPOSITED METALLIC BORDER ORBIT (Zero @property CPU Repaints!)  */
+/* ========================================================================= */
+@keyframes gpuMetallicSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pricing-orbit-spinner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 170%;
+  aspect-ratio: 1 / 1;
+  margin-left: -85%;
+  margin-top: -85%;
+  pointer-events: none;
+  animation: gpuMetallicSpin 9.5s linear infinite;
+}
+
+.pricing-orbit-spinner-bronze {
+  background: conic-gradient(
+    from 0deg,
+    rgba(138, 92, 58, 0.28) 0deg,
+    rgba(202, 144, 98, 0.68) 42deg,
+    rgba(248, 220, 192, 0.96) 68deg,
+    rgba(184, 125, 82, 0.48) 98deg,
+    rgba(96, 62, 38, 0.18) 150deg,
+    rgba(176, 120, 78, 0.48) 225deg,
+    rgba(238, 198, 162, 0.84) 252deg,
+    rgba(138, 92, 58, 0.28) 305deg,
+    rgba(138, 92, 58, 0.28) 360deg
+  );
+  animation-duration: 10s;
+}
+
+.pricing-orbit-spinner-silver {
+  background: conic-gradient(
+    from 0deg,
+    rgba(148, 156, 168, 0.34) 0deg,
+    rgba(214, 220, 228, 0.78) 40deg,
+    rgba(255, 255, 255, 0.98) 68deg,
+    rgba(186, 194, 206, 0.56) 98deg,
+    rgba(108, 116, 128, 0.24) 152deg,
+    rgba(198, 206, 218, 0.62) 222deg,
+    rgba(246, 249, 252, 0.92) 250deg,
+    rgba(148, 156, 168, 0.34) 308deg,
+    rgba(148, 156, 168, 0.34) 360deg
+  );
+  animation-duration: 8.8s;
+}
+
+.pricing-orbit-spinner-gold {
+  background: conic-gradient(
+    from 0deg,
+    rgba(154, 120, 52, 0.34) 0deg,
+    rgba(224, 184, 96, 0.74) 42deg,
+    rgba(255, 240, 184, 0.98) 68deg,
+    rgba(208, 166, 78, 0.54) 98deg,
+    rgba(108, 82, 34, 0.2) 152deg,
+    rgba(204, 162, 76, 0.56) 224deg,
+    rgba(250, 228, 158, 0.88) 252deg,
+    rgba(154, 120, 52, 0.34) 306deg,
+    rgba(154, 120, 52, 0.34) 360deg
+  );
+  animation-duration: 9.2s;
+}
+
+/* Pre-painted GPU-translatable cursor border spotlight & surface glare disks (ZERO repaint!) */
+.gpu-rim-spot-bronze {
+  background: radial-gradient(
+    circle,
+    rgba(252, 228, 202, 0.98) 0%,
+    rgba(208, 150, 102, 0.78) 36%,
+    rgba(154, 102, 64, 0.24) 64%,
+    transparent 76%
+  );
+}
+
+.gpu-rim-spot-silver {
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(218, 224, 232, 0.82) 38%,
+    rgba(156, 164, 176, 0.28) 66%,
+    transparent 78%
+  );
+}
+
+.gpu-rim-spot-gold {
+  background: radial-gradient(
+    circle,
+    rgba(255, 246, 204, 0.98) 0%,
+    rgba(228, 188, 96, 0.82) 36%,
+    rgba(172, 132, 54, 0.26) 66%,
+    transparent 78%
+  );
+}
+
+.gpu-glare-bronze {
+  background: radial-gradient(
+    circle,
+    rgba(242, 198, 158, 0.16) 0%,
+    rgba(184, 125, 82, 0.055) 42%,
+    transparent 70%
+  );
+}
+
+.gpu-glare-silver {
+  background: radial-gradient(
+    circle,
+    rgba(244, 247, 251, 0.18) 0%,
+    rgba(190, 198, 210, 0.065) 42%,
+    transparent 70%
+  );
+}
+
+.gpu-glare-gold {
+  background: radial-gradient(
+    circle,
+    rgba(254, 232, 162, 0.18) 0%,
+    rgba(216, 176, 86, 0.065) 42%,
+    transparent 70%
+  );
+}
+
+/* ========================================================================= */
+/* FULL-CARD DIAGONAL METALLIC SHINE (Lower-Left -> Upper-Right Reflection)  */
+/* ========================================================================= */
+@keyframes diagonalMetallicShine {
+  0% {
+    transform: translate3d(-68%, 68%, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  62% {
+    transform: translate3d(68%, -68%, 0);
+    opacity: 1;
+  }
+  74%, 100% {
+    transform: translate3d(68%, -68%, 0);
+    opacity: 0;
+  }
+}
+
+.pricing-diagonal-shine {
+  position: absolute;
+  inset: -60%;
+  pointer-events: none;
+  animation: diagonalMetallicShine 7.4s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
+}
+
+.pricing-diagonal-shine-bronze {
+  background: linear-gradient(
+    45deg,
+    transparent 34%,
+    rgba(196, 138, 94, 0.05) 43%,
+    rgba(248, 218, 188, 0.17) 50%,
+    rgba(196, 138, 94, 0.05) 57%,
+    transparent 66%
+  );
+}
+
+.pricing-diagonal-shine-silver {
+  background: linear-gradient(
+    45deg,
+    transparent 34%,
+    rgba(212, 220, 230, 0.06) 43%,
+    rgba(255, 255, 255, 0.2) 50%,
+    rgba(206, 214, 224, 0.06) 57%,
+    transparent 66%
+  );
+}
+
+.pricing-diagonal-shine-gold {
+  background: linear-gradient(
+    45deg,
+    transparent 33%,
+    rgba(220, 178, 84, 0.08) 42%,
+    rgba(255, 242, 192, 0.24) 50%,
+    rgba(220, 178, 84, 0.08) 58%,
+    transparent 67%
+  );
+}
+
+/* ========================================================================= */
+/* SILVER / PLATINUM "MOST CHOSEN" BADGE (Zero Glacier Blue)                 */
+/* ========================================================================= */
+.most-chosen-silver-badge {
+  background: linear-gradient(
+    180deg,
+    #353b45 0%,
+    #1e222a 52%,
+    #12151b 100%
+  );
+  border: 1px solid rgba(226, 232, 240, 0.72);
+  color: #f4f7fb;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1px 0 rgba(140, 148, 162, 0.3),
+    0 6px 18px rgba(0, 0, 0, 0.72),
+    0 0 14px rgba(216, 224, 236, 0.22);
+}
+
+@keyframes badgeSilverGleam {
+  0% {
+    transform: translate3d(-150%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate3d(260%, 0, 0) skewX(-22deg);
+    opacity: 1;
+  }
+  55%, 100% {
+    transform: translate3d(260%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.most-chosen-badge-sheen {
+  position: absolute;
+  inset: -25% 0;
+  width: 55%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.14) 28%,
+    rgba(255, 255, 255, 0.52) 50%,
+    rgba(216, 224, 236, 0.14) 72%,
+    transparent 100%
+  );
+  animation: badgeSilverGleam 5.4s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
+}
+
+/* ========================================================================= */
+/* FLOATING 3D METALLIC "CWS" BRAND CARD FINISHES (Bronze / Silver / Gold)   */
+/* ========================================================================= */
+.cws-mini-card-bronze {
+  background:
+    radial-gradient(
+      125% 95% at 16% 10%,
+      rgba(246, 212, 180, 0.36) 0%,
+      rgba(192, 134, 90, 0.14) 42%,
+      transparent 74%
+    ),
+    linear-gradient(
+      138deg,
+      rgba(92, 58, 35, 0.97) 0%,
+      rgba(44, 27, 16, 0.98) 46%,
+      rgba(19, 12, 8, 0.99) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(252, 226, 202, 0.62),
+    inset 0 -1px 0 rgba(186, 128, 84, 0.34),
+    inset 1px 0 0 rgba(238, 196, 158, 0.28),
+    0 10px 20px rgba(0, 0, 0, 0.58);
+}
+
+.cws-mini-card-silver {
+  background:
+    radial-gradient(
+      130% 95% at 18% 8%,
+      rgba(255, 255, 255, 0.44) 0%,
+      rgba(208, 214, 224, 0.2) 44%,
+      transparent 76%
+    ),
+    linear-gradient(
+      138deg,
+      rgba(92, 98, 108, 0.97) 0%,
+      rgba(40, 44, 52, 0.98) 48%,
+      rgba(17, 19, 24, 0.99) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -1px 0 rgba(196, 204, 214, 0.38),
+    inset 1px 0 0 rgba(242, 246, 250, 0.36),
+    0 10px 22px rgba(0, 0, 0, 0.6);
+}
+
+.cws-mini-card-gold {
+  background:
+    radial-gradient(
+      128% 95% at 16% 10%,
+      rgba(255, 242, 194, 0.44) 0%,
+      rgba(218, 176, 84, 0.19) 44%,
+      transparent 75%
+    ),
+    linear-gradient(
+      138deg,
+      rgba(108, 82, 32, 0.97) 0%,
+      rgba(50, 38, 14, 0.98) 46%,
+      rgba(20, 15, 6, 0.99) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 204, 0.7),
+    inset 0 -1px 0 rgba(214, 172, 80, 0.36),
+    inset 1px 0 0 rgba(248, 224, 154, 0.32),
+    0 10px 20px rgba(0, 0, 0, 0.6);
+}
+
+@keyframes cwsCardFloat {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -3.5px, 0);
+  }
+}
+
+.animate-cws-float {
+  animation: cwsCardFloat 4.8s ease-in-out infinite;
+}
+
+/* ========================================================================= */
+/* CHOOSE PLAN BUTTONS — BRONZE, TRUE METALLIC SILVER & PREMIUM GOLD         */
+/* ========================================================================= */
+.pricing-btn-bronze {
+  background: linear-gradient(
+    180deg,
+    rgba(202, 144, 98, 0.18) 0%,
+    rgba(136, 88, 52, 0.14) 55%,
+    rgba(78, 48, 26, 0.22) 100%
+  );
+  border: 1px solid rgba(214, 158, 114, 0.54);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(248, 218, 190, 0.3),
+    0 6px 16px rgba(0, 0, 0, 0.34);
+}
+
+.pricing-btn-bronze:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(218, 160, 114, 0.28) 0%,
+    rgba(154, 102, 62, 0.22) 55%,
+    rgba(92, 58, 32, 0.28) 100%
+  );
+  border-color: rgba(238, 192, 152, 0.82);
+}
+
+/* True Brushed Sterling Silver Metallic Button (Distinct Silver — NOT Plain White) */
+.pricing-btn-silver {
+  background: linear-gradient(
+    180deg,
+    #cfd5de 0%,
+    #aeb6c2 36%,
+    #8d96a4 70%,
+    #a4adba 100%
+  );
+  border: 1px solid rgba(232, 237, 244, 0.82);
+  color: #070a0f;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    inset 0 -1px 0 rgba(36, 42, 52, 0.45),
+    0 6px 18px rgba(0, 0, 0, 0.42);
+}
+
+.pricing-btn-silver:hover {
+  background: linear-gradient(
+    180deg,
+    #dce2ea 0%,
+    #bcc4d0 36%,
+    #9ca5b3 70%,
+    #b4bcc8 100%
+  );
+  border-color: rgba(255, 255, 255, 0.94);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(36, 42, 52, 0.4),
+    0 8px 22px rgba(0, 0, 0, 0.48);
+}
+
+.pricing-btn-gold {
+  background: linear-gradient(
+    180deg,
+    rgba(236, 196, 102, 0.26) 0%,
+    rgba(178, 138, 52, 0.17) 55%,
+    rgba(104, 78, 24, 0.26) 100%
+  );
+  border: 1px solid rgba(238, 200, 112, 0.64);
+  color: #fffdf5;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 202, 0.4),
+    0 6px 18px rgba(0, 0, 0, 0.38);
+}
+
+.pricing-btn-gold:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(246, 210, 118, 0.36) 0%,
+    rgba(196, 154, 62, 0.25) 55%,
+    rgba(120, 90, 28, 0.32) 100%
+  );
+  border-color: rgba(252, 226, 148, 0.88);
+}
+
+@keyframes metallicButtonSweep {
+  0% {
+    transform: translate3d(-145%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  52% {
+    transform: translate3d(245%, 0, 0) skewX(-20deg);
+    opacity: 1;
+  }
+  62%, 100% {
+    transform: translate3d(245%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+.btn-metallic-sheen {
+  position: absolute;
+  inset: -20% 0;
+  width: 58%;
+  pointer-events: none;
+  animation: metallicButtonSweep 4.6s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
+}
+
+.btn-metallic-sheen-bronze {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(196, 138, 94, 0.08) 28%,
+    rgba(246, 212, 180, 0.34) 50%,
+    rgba(196, 138, 94, 0.08) 72%,
+    transparent 100%
+  );
+}
+
+.btn-metallic-sheen-silver {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.14) 26%,
+    rgba(255, 255, 255, 0.62) 50%,
+    rgba(224, 230, 238, 0.16) 74%,
+    transparent 100%
+  );
+}
+
+.btn-metallic-sheen-gold {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(222, 182, 90, 0.1) 28%,
+    rgba(255, 242, 188, 0.4) 50%,
+    rgba(222, 182, 90, 0.1) 72%,
+    transparent 100%
+  );
+}
+
+/* ========================================================================= */
+/* WHAT WE DO — FLOATING INTERACTIVE 3D SERVICE CARDS                        */
+/* ========================================================================= */
+@keyframes serviceCardFloat {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+.animate-service-float {
+  animation: serviceCardFloat 5.6s ease-in-out infinite;
+}
+
+.service-card-surface {
+  background:
+    radial-gradient(ellipse 86% 60% at 50% 0%, rgba(142, 197, 252, 0.12) 0%, rgba(142, 197, 252, 0.03) 48%, transparent 78%),
+    linear-gradient(180deg, rgba(12, 19, 34, 0.94) 0%, rgba(6, 10, 18, 0.97) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(214, 236, 255, 0.2),
+    inset 0 -1px 0 rgba(142, 197, 252, 0.08),
+    0 14px 36px rgba(0, 0, 0, 0.48),
+    0 0 24px rgba(142, 197, 252, 0.09);
+}
+
+.gpu-glare-glacier {
+  background: radial-gradient(
+    circle,
+    rgba(182, 224, 255, 0.18) 0%,
+    rgba(142, 197, 252, 0.065) 42%,
+    transparent 70%
+  );
+}
+
+.gpu-rim-spot-glacier {
+  background: radial-gradient(
+    circle,
+    rgba(226, 244, 255, 0.94) 0%,
+    rgba(142, 197, 252, 0.56) 38%,
+    rgba(142, 197, 252, 0.14) 66%,
+    transparent 78%
+  );
+}
+
+/* ========================================================================= */
+/* WHY CREATEWEBSTACK — FOUR FLOATING INTERACTIVE 3D CARDS                   */
+/* Distinct Obsidian Prism Surface & Gentle Organic Float                    */
+/* ========================================================================= */
+@keyframes whyCardFloat {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0px);
+  }
+  50% {
+    transform: translate3d(0px, -5.5px, 0px);
+  }
+}
+
+.animate-why-float {
+  animation: whyCardFloat 6.2s ease-in-out infinite;
+}
+
+.why-card-surface {
+  background:
+    radial-gradient(ellipse 78% 64% at 12% 10%, rgba(196, 228, 255, 0.13) 0%, rgba(142, 197, 252, 0.04) 44%, transparent 74%),
+    radial-gradient(ellipse 70% 56% at 92% 96%, rgba(142, 197, 252, 0.1) 0%, transparent 70%),
+    linear-gradient(142deg, rgba(16, 25, 44, 0.95) 0%, rgba(8, 12, 22, 0.97) 52%, rgba(5, 8, 15, 0.99) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(232, 244, 255, 0.28),
+    inset 1px 0 0 rgba(196, 228, 255, 0.1),
+    inset 0 -1px 0 rgba(142, 197, 252, 0.12),
+    0 16px 38px rgba(0, 0, 0, 0.54);
+}
+
+.gpu-rim-spot-why {
+  background: radial-gradient(
+    circle,
+    rgba(242, 250, 255, 0.96) 0%,
+    rgba(164, 212, 255, 0.64) 36%,
+    rgba(142, 197, 252, 0.16) 66%,
+    transparent 78%
+  );
+}
+
+.gpu-glare-why {
+  background: radial-gradient(
+    circle,
+    rgba(214, 238, 255, 0.16) 0%,
+    rgba(142, 197, 252, 0.06) 44%,
+    transparent 72%
+  );
+}
+
+/* ========================================================================= */
+/* OUR PROCESS — INDIVIDUAL INTERACTIVE HOVER-LIFT SURFACE                   */
+/* ========================================================================= */
+.process-step-card {
+  transform-style: preserve-3d;
+  touch-action: pan-y;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ========================================================================= */
+/* PORTFOLIO 3D METALLIC SURFACE (Obsidian, White & Glacier Blue Finish)     */
+/* ========================================================================= */
+.portfolio-metallic-card {
+  background-color: #070B14;
+  background-image:
+    radial-gradient(
+      ellipse 88% 58% at 50% 0%,
+      rgba(164, 212, 255, 0.14) 0%,
+      rgba(142, 197, 252, 0.04) 48%,
+      rgba(7, 11, 20, 0) 78%
+    ),
+    linear-gradient(
+      145deg,
+      rgba(24, 34, 54, 0.9) 0%,
+      rgba(10, 15, 26, 0.96) 44%,
+      rgba(6, 9, 16, 0.98) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(226, 242, 255, 0.24),
+    inset 0 -1px 0 rgba(142, 197, 252, 0.12);
+}
+
+/* ========================================================================= */
+/* VIEWPORT-AWARE PAUSE: Zero background animation work when off-screen!     */
+/* ========================================================================= */
+[data-in-view="false"] .pricing-orbit-spinner,
+[data-in-view="false"] .pricing-diagonal-shine,
+[data-in-view="false"] .animate-cws-float,
+[data-in-view="false"] .btn-metallic-sheen,
+[data-in-view="false"] .most-chosen-badge-sheen,
+[data-in-view="false"] .animate-service-float,
+[data-in-view="false"] .animate-why-float {
+  animation-play-state: paused !important;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #222226;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3a3a42;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-subtle-sweep,
+  .animate-cws-float,
+  .animate-service-float,
+  .animate-why-float,
+  .btn-metallic-sheen,
+  .most-chosen-badge-sheen,
+  .pricing-diagonal-shine,
+  .pricing-orbit-spinner {
+    animation: none !important;
+  }
+}

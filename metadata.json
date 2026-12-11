@@ -1,0 +1,6 @@
+{
+  "name": "Create WebStack",
+  "description": "We build websites that matter. Turning your ideas into powerful digital experiences.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
