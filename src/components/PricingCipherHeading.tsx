@@ -36,6 +36,12 @@ export function PricingCipherHeading() {
     if (typeof window === 'undefined') return 'done';
     if (typeof IntersectionObserver === 'undefined') return 'done';
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 'done';
+    if (
+      window.innerWidth < 1024 ||
+      window.matchMedia('(hover: none), (pointer: coarse)').matches
+    ) {
+      return 'done';
+    }
     return 'idle';
   });
 
@@ -54,12 +60,8 @@ export function PricingCipherHeading() {
       setPhase('animating');
     };
 
-    const isInOrAboveViewport = () => {
-      const rect = el.getBoundingClientRect();
-      return rect.top <= window.innerHeight;
-    };
-
-    if (isInOrAboveViewport()) {
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= window.innerHeight + 120) {
       startSequence();
       return;
     }
@@ -67,37 +69,20 @@ export function PricingCipherHeading() {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight) {
+          if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight + 120) {
             startSequence();
             observer.disconnect();
             break;
           }
         }
       },
-      { threshold: 0.01, rootMargin: '0px 0px 0px 0px' }
+      { threshold: 0, rootMargin: '120px 0px 120px 0px' }
     );
 
     observer.observe(el);
 
-    let scrollRaf = 0;
-    const onScroll = () => {
-      if (hasStartedRef.current || scrollRaf) return;
-      scrollRaf = requestAnimationFrame(() => {
-        scrollRaf = 0;
-        if (isInOrAboveViewport()) {
-          startSequence();
-          observer.disconnect();
-          window.removeEventListener('scroll', onScroll);
-        }
-      });
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-
     return () => {
       observer.disconnect();
-      window.removeEventListener('scroll', onScroll);
-      if (scrollRaf) cancelAnimationFrame(scrollRaf);
     };
   }, [phase]);
 
@@ -168,7 +153,7 @@ export function PricingCipherHeading() {
     <h2
       ref={headingRef}
       aria-label={FINAL_WORD}
-      className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-white leading-tight [perspective:520px]"
+      className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-white leading-tight lg:[perspective:520px]"
     >
       {phase === 'done' ? (
         FINAL_WORD

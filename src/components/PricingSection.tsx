@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
+import { memo, useCallback, useEffect, useRef, type PointerEvent } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, Check } from 'lucide-react';
 import { PRICING_PLANS, type PricingPlan } from '../data/siteData';
@@ -139,10 +139,18 @@ const REVEAL_VIEWPORT = { once: true, amount: 0.12 } as const;
  * - Preserves all 3 metallic editions (Bronze, Silver, Gold), floating dimensional CWS cards,
  *   silver/platinum MOST CHOSEN badge, brushed sterling-silver Business CTA, and modal integration.
  */
-function PricingCard3D({ plan, index, onSelectPlan }: PricingCard3DProps) {
+const PricingCard3D = memo(function PricingCard3D({
+  plan,
+  index,
+  onSelectPlan,
+}: PricingCard3DProps) {
   const prefersReducedMotion = useReducedMotion();
   const isFeatured = Boolean(plan.featured);
   const theme = METALLIC_THEMES[plan.id];
+  const isFineDesktop =
+    typeof window !== 'undefined' &&
+    window.innerWidth >= 1024 &&
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   const stageRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -156,7 +164,6 @@ function PricingCard3D({ plan, index, onSelectPlan }: PricingCard3DProps) {
 
   const rectRef = useRef<DOMRect | null>(null);
   const rafRef = useRef<number>(0);
-  const touchResetTimerRef = useRef<number>(0);
   const reducedMotionRef = useRef<boolean>(false);
 
   // Physics state kept in refs so pointer & touch tracking run smoothly with zero React re-renders
@@ -180,7 +187,6 @@ function PricingCard3D({ plan, index, onSelectPlan }: PricingCard3DProps) {
     return () => {
       mq.removeEventListener('change', handleChange);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      if (touchResetTimerRef.current) window.clearTimeout(touchResetTimerRef.current);
     };
   }, []);
 
@@ -307,10 +313,6 @@ function PricingCard3D({ plan, index, onSelectPlan }: PricingCard3DProps) {
   );
 
   const resetTilt = useCallback(() => {
-    if (touchResetTimerRef.current) {
-      window.clearTimeout(touchResetTimerRef.current);
-      touchResetTimerRef.current = 0;
-    }
     rectRef.current = null;
     stateRef.current.targetX = 0;
     stateRef.current.targetY = 0;
@@ -320,7 +322,7 @@ function PricingCard3D({ plan, index, onSelectPlan }: PricingCard3DProps) {
 
   const handlePointerEnter = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
-      if (e.pointerType === 'touch') return;
+      if (e.pointerType === 'touch' || window.innerWidth < 1024) return;
       if (stageRef.current) {
         rectRef.current = stageRef.current.getBoundingClientRect();
       }
@@ -331,43 +333,15 @@ function PricingCard3D({ plan, index, onSelectPlan }: PricingCard3DProps) {
 
   const handlePointerMove = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
-      if (e.pointerType === 'touch') {
-        if (!rectRef.current) return;
-        updateTargetFromPointer(e, 0.85);
-        return;
-      }
+      if (e.pointerType === 'touch' || window.innerWidth < 1024) return;
       updateTargetFromPointer(e, 1);
     },
     [updateTargetFromPointer]
   );
 
-  const handlePointerDown = useCallback(
+  const handlePointerLeave = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
-      if (e.pointerType !== 'touch') return;
-      if (touchResetTimerRef.current) {
-        window.clearTimeout(touchResetTimerRef.current);
-        touchResetTimerRef.current = 0;
-      }
-      if (stageRef.current) {
-        rectRef.current = stageRef.current.getBoundingClientRect();
-      }
-      updateTargetFromPointer(e, 0.85);
-    },
-    [updateTargetFromPointer]
-  );
-
-  const handlePointerUp = useCallback(
-    (e: PointerEvent<HTMLDivElement>) => {
-      if (e.pointerType !== 'touch') return;
-      if (touchResetTimerRef.current) window.clearTimeout(touchResetTimerRef.current);
-      touchResetTimerRef.current = window.setTimeout(resetTilt, 200);
-    },
-    [resetTilt]
-  );
-
-  const handlePointerCancel = useCallback(
-    (e: PointerEvent<HTMLDivElement>) => {
-      if (e.pointerType !== 'touch') return;
+      if (e.pointerType === 'touch') return;
       resetTilt();
     },
     [resetTilt]
@@ -375,86 +349,70 @@ function PricingCard3D({ plan, index, onSelectPlan }: PricingCard3DProps) {
 
   const floatDelay = `${index * 0.75}s`;
   const buttonSweepDelay = `${index * 1.15}s`;
+  const cardWrapperClass = `relative flex flex-col ${
+    isFeatured ? 'mt-3 lg:mt-0 lg:-translate-y-2.5' : ''
+  }`;
 
-  return (
-    <motion.div
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 26 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={REVEAL_VIEWPORT}
-      transition={{
-        duration: 0.64,
-        delay: 0.14 + index * 0.12,
-        ease: CINEMATIC_EASE,
-      }}
-      className={`relative flex flex-col ${
-        isFeatured ? 'mt-3 lg:mt-0 lg:-translate-y-2.5' : ''
-      }`}
+  const cardInner = (
+    <div
+      ref={stageRef}
+      onPointerEnter={isFineDesktop ? handlePointerEnter : undefined}
+      onPointerMove={isFineDesktop ? handlePointerMove : undefined}
+      onPointerLeave={isFineDesktop ? handlePointerLeave : undefined}
+      className="pricing-3d-stage relative flex flex-1 flex-col"
     >
-      {/* Interactive 3D Perspective Stage Container */}
-      <div
-        ref={stageRef}
-        onPointerEnter={handlePointerEnter}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={resetTilt}
-        onPointerDown={handlePointerDown}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerCancel}
-        className="pricing-3d-stage relative flex flex-1 flex-col"
-      >
-        {/* Pre-Feathered Dimensional Ambient Glow Beneath the 3D Card (Zero filter: blur!) */}
+        {/* Pre-Feathered Dimensional Ambient Glow Beneath the Card (Zero filter: blur!) */}
         <div
           ref={shadowRef}
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-x-4 -bottom-6 top-4 rounded-[36px]"
+          className="pricing-ambient-shadow pointer-events-none absolute -inset-x-2 -bottom-2 top-3 lg:-inset-x-4 lg:-bottom-6 lg:top-4 z-0 rounded-[32px] lg:rounded-[36px]"
           style={{
             background: theme.ambientGlowGradient,
             opacity: theme.baseShadowOpacity,
-            transform: 'translate3d(0px, 16px, 0px) scale(0.96)',
           }}
         />
 
-        {/* True 3D Transformable Card Slab */}
+        {/* Card Slab (Full 3D on desktop, flat zero-clipping GPU layer on mobile) */}
         <div
           ref={cardRef}
-          className="pricing-3d-card relative flex flex-1 flex-col rounded-[26px] p-6 sm:p-8 pt-7 sm:pt-8"
+          className="pricing-3d-card relative z-10 flex flex-1 flex-col rounded-[26px] p-5 sm:p-8 pt-7 sm:pt-8"
         >
           {/* ============================================================== */}
-          {/* 100% GPU-COMPOSITED 1.5px METALLIC BORDER SHELL & CLEAN SURFACE */}
+          {/* 100% GPU-COMPOSITED METALLIC BORDER SHELL & CLEAN SURFACE      */}
           {/* Zero @property repaints, zero mask-composite, zero dot pattern */}
           {/* ============================================================== */}
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 rounded-[26px] overflow-hidden ${theme.borderBaseClass}`}
-            style={{ transform: 'translateZ(0px)' }}
+            className={`pricing-layer-shell pointer-events-none absolute inset-0 rounded-[26px] overflow-hidden ${theme.borderBaseClass}`}
           >
-            {/* Slow Rotating Metallic Border Light (Bronze / Silver / Gold — Paused Off-Screen) */}
+            {/* Rotating Metallic Border Light on Desktop / Crisp Brushed Gradient on Mobile */}
             <div
               ref={orbitRef}
               className={`pricing-orbit-spinner ${theme.orbitSpinnerClass}`}
               style={{ opacity: isFeatured ? 0.92 : 0.84 }}
             />
 
-            {/* Cursor/Touch-Following Metallic Edge Spotlight (Right-Sized for Mobile & Desktop) */}
+            {/* Desktop Cursor-Following Metallic Edge Spotlight */}
             <div
               ref={rimRef}
-              className={`${theme.rimSpotClass} absolute left-1/2 top-1/2 h-[280px] w-[280px] -ml-[140px] -mt-[140px] sm:h-[440px] sm:w-[440px] sm:-ml-[220px] sm:-mt-[220px]`}
+              className={`hidden lg:block ${theme.rimSpotClass} absolute left-1/2 top-1/2 h-[440px] w-[440px] -ml-[220px] -mt-[220px]`}
               style={{ opacity: 0 }}
             />
 
-            {/* Clean Metallic Surface Inset 1.5px Inside Animated Border */}
+            {/* Clean Metallic Surface Inset Inside Border (Integer 2px on mobile prevents Android fractional-DPR seam flicker) */}
             <div
-              className={`absolute inset-[1.5px] rounded-[24.5px] overflow-hidden [contain:paint] ${theme.cardSurfaceClass}`}
+              className={`absolute inset-[2px] lg:inset-[1.5px] rounded-[24px] lg:rounded-[24.5px] overflow-hidden lg:[contain:paint] ${theme.cardSurfaceClass}`}
             >
-              {/* Full-Card Diagonal Metallic Shine (Lower-Left -> Upper-Right Reflection) */}
+              {/* Full-Card Diagonal Metallic Shine (Desktop Only) */}
               <div
-                className={`pricing-diagonal-shine ${theme.diagonalShineClass}`}
+                className={`hidden lg:block pricing-diagonal-shine ${theme.diagonalShineClass}`}
                 style={{ animationDelay: `${index * 1.45}s` }}
               />
 
-              {/* Cursor/Touch-Tracked Soft Specular Reflection Disk (Pure GPU translate3d) */}
+              {/* Desktop Cursor-Tracked Soft Specular Reflection Disk (Pure GPU translate3d) */}
               <div
                 ref={glareRef}
-                className={`${theme.glareSpotClass} absolute left-1/2 top-1/2 h-[320px] w-[320px] -ml-[160px] -mt-[160px] sm:h-[540px] sm:w-[540px] sm:-ml-[270px] sm:-mt-[270px]`}
+                className={`hidden lg:block ${theme.glareSpotClass} absolute left-1/2 top-1/2 h-[540px] w-[540px] -ml-[270px] -mt-[270px]`}
                 style={{ opacity: isFeatured ? 0.2 : 0.14 }}
               />
             </div>
@@ -464,12 +422,9 @@ function PricingCard3D({ plan, index, onSelectPlan }: PricingCard3DProps) {
           {/* SILVER / PLATINUM "MOST CHOSEN" BADGE (Zero Glacier Blue)      */}
           {/* ============================================================== */}
           {plan.badge && (
-            <div
-              className="absolute -top-3.5 left-1/2 z-20"
-              style={{ transform: 'translateX(-50%) translateZ(30px)' }}
-            >
+            <div className="pricing-layer-badge absolute -top-3.5 left-1/2 z-20">
               <span className="most-chosen-silver-badge relative isolate overflow-hidden inline-flex items-center rounded-full px-4 py-1 font-mono text-[10px] sm:text-[11px] font-bold tracking-[0.16em] uppercase whitespace-nowrap">
-                <span aria-hidden="true" className="most-chosen-badge-sheen" />
+                <span aria-hidden="true" className="hidden lg:block most-chosen-badge-sheen" />
                 <span className="relative z-10">{plan.badge}</span>
               </span>
             </div>
@@ -480,38 +435,32 @@ function PricingCard3D({ plan, index, onSelectPlan }: PricingCard3DProps) {
           {/* ============================================================== */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-4 right-4 sm:top-5 sm:right-5 z-20 [transform-style:preserve-3d]"
+            className="pricing-3d-preserve pointer-events-none absolute top-4 right-4 sm:top-5 sm:right-5 z-20"
           >
             {/* Pre-Feathered Soft Shadow Cast onto the Pricing Card Surface (Zero filter: blur!) */}
             <div
               ref={badgeShadowRef}
-              className="absolute -inset-2.5 rounded-[16px]"
+              className="pricing-layer-cws-shadow absolute -inset-2.5 rounded-[16px]"
               style={{
                 background:
                   'radial-gradient(ellipse 68% 68% at 50% 50%, rgba(0,0,0,0.74) 0%, rgba(0,0,0,0.34) 48%, transparent 74%)',
-                transform: 'translate3d(-4px, 12px, 6px) scale(0.96)',
                 opacity: 0.54,
               }}
             />
 
-            {/* Independent Parallax & 3D Rotation Layer */}
+            {/* Independent Parallax & 3D Rotation Layer (Desktop 3D, Mobile Flat) */}
             <div
               ref={badgeWrapRef}
-              className="relative [transform-style:preserve-3d]"
-              style={{
-                transform:
-                  'translate3d(0px, 0px, 38px) rotateX(7deg) rotateY(-11deg) rotateZ(-4deg)',
-              }}
+              className="pricing-3d-preserve pricing-layer-cws-wrap relative"
             >
               {/* Subtle Idle Float Wrapper */}
               <div
-                className="animate-cws-float relative w-[84px] h-[52px] sm:w-[94px] sm:h-[58px] [transform-style:preserve-3d]"
+                className="pricing-3d-preserve animate-cws-float relative w-[84px] h-[52px] sm:w-[94px] sm:h-[58px]"
                 style={{ animationDelay: floatDelay }}
               >
                 {/* Extruded Back Metallic Thickness Plate */}
                 <div
-                  className={`absolute inset-0 rounded-[12px] border ${theme.cwsBackplateClass}`}
-                  style={{ transform: 'translateZ(-3.5px)' }}
+                  className={`pricing-layer-cws-back absolute inset-0 rounded-[12px] border ${theme.cwsBackplateClass}`}
                 />
 
                 {/* Physical Front Metallic Card Face */}
@@ -557,12 +506,9 @@ function PricingCard3D({ plan, index, onSelectPlan }: PricingCard3DProps) {
           </div>
 
           {/* ============================================================== */}
-          {/* LAYERED 3D CARD CONTENT (Preserved Verbatim, Elevated in Z)    */}
+          {/* LAYERED 3D CARD CONTENT (Preserved Verbatim, Desktop Z-Depth)  */}
           {/* ============================================================== */}
-          <div
-            className="relative z-10 flex flex-1 flex-col"
-            style={{ transform: 'translateZ(18px)' }}
-          >
+          <div className="pricing-layer-content relative z-10 flex flex-1 flex-col">
             {/* Plan Heading (Glacier Blue) — Clear Right Margin Beside Floating CWS Card */}
             <h3 className="pr-24 sm:pr-28 font-mono text-xs sm:text-[13px] font-bold tracking-[0.18em] uppercase text-[#8EC5FC]">
               {plan.heading}
@@ -613,24 +559,24 @@ function PricingCard3D({ plan, index, onSelectPlan }: PricingCard3DProps) {
               ))}
             </ul>
 
-            {/* CTA Button with Matching Metallic Finish & Left-to-Right Directional Light Sweep */}
-            <div className="mt-9 pt-2">
+            {/* CTA Button with Matching Metallic Finish & Desktop Directional Light Sweep */}
+            <div className="mt-8 sm:mt-9 pt-2">
               <button
                 type="button"
                 onClick={() => onSelectPlan(plan.id)}
-                className={`group/cta relative isolate overflow-hidden [transform:translateZ(0)] w-full inline-flex items-center justify-center gap-2 rounded-full px-6 py-4 text-xs sm:text-[13px] font-bold tracking-[0.12em] uppercase transition-[border-color,background,box-shadow,transform] duration-200 active:scale-[0.98] hover:-translate-y-0.5 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 ${theme.buttonFocusClass} ${theme.buttonClass}`}
+                className={`group/cta relative isolate overflow-hidden w-full inline-flex items-center justify-center gap-2 rounded-full px-4 sm:px-6 py-4 text-xs sm:text-[13px] font-bold tracking-[0.11em] sm:tracking-[0.12em] uppercase lg:transition-[border-color,background,box-shadow,transform] lg:duration-200 lg:active:scale-[0.98] lg:hover:-translate-y-0.5 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 ${theme.buttonFocusClass} ${theme.buttonClass}`}
               >
-                {/* Continuous Left-to-Right Metallic Reflection Sweep */}
+                {/* Continuous Left-to-Right Metallic Reflection Sweep (Desktop Only) */}
                 <span
                   aria-hidden="true"
-                  className={`btn-metallic-sheen ${theme.buttonSheenClass} opacity-80 group-hover/cta:opacity-100 transition-opacity duration-300`}
+                  className={`hidden lg:block btn-metallic-sheen ${theme.buttonSheenClass} opacity-80 group-hover/cta:opacity-100 transition-opacity duration-300`}
                   style={{ animationDelay: buttonSweepDelay }}
                 />
 
-                {/* Subtle Polished Hover Highlight Layer */}
+                {/* Subtle Polished Hover Highlight Layer (Desktop Only) */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-b from-white/15 via-transparent to-transparent opacity-0 group-hover/cta:opacity-100 transition-opacity duration-300"
+                  className="hidden lg:block pointer-events-none absolute inset-0 rounded-full bg-gradient-to-b from-white/15 via-transparent to-transparent opacity-0 group-hover/cta:opacity-100 transition-opacity duration-300"
                 />
 
                 <span className="relative z-10">{plan.buttonLabel}</span>
@@ -640,34 +586,57 @@ function PricingCard3D({ plan, index, onSelectPlan }: PricingCard3DProps) {
           </div>
         </div>
       </div>
+  );
+
+  // Mobile: completely static div (zero entrance animations, zero scroll triggers, zero transforms)
+  if (!isFineDesktop) {
+    return <div className={cardWrapperClass}>{cardInner}</div>;
+  }
+
+  // Desktop: preserve original staggered entrance animation
+  return (
+    <motion.div
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 26 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={REVEAL_VIEWPORT}
+      transition={{
+        duration: 0.64,
+        delay: 0.14 + index * 0.12,
+        ease: CINEMATIC_EASE,
+      }}
+      className={cardWrapperClass}
+    >
+      {cardInner}
     </motion.div>
   );
-}
+});
 
 /**
  * CreateWebStack Pricing Section
- * - Three metallic editions with zero-repaint GPU-composited 3D depth physics:
+ * - Three metallic editions with zero-repaint GPU-composited 3D depth physics on desktop
+ *   and rock-solid flat metallic stability on mobile:
  *   STARTER (Bronze), BUSINESS / MOST CHOSEN (Silver), PROFESSIONAL (Premium Gold).
- * - Viewport-aware IntersectionObserver automatically pauses all ambient CSS animations
- *   when the section is outside the viewport so page scrolling remains 60fps everywhere.
+ * - Viewport-aware IntersectionObserver toggles data-in-view directly on the DOM node
+ *   (zero React re-renders during scroll) to pause desktop ambient CSS animations off-screen.
  * - Clicking any plan CTA opens the Build Your Website enquiry form with that plan selected.
  */
-export function PricingSection({ onSelectPlan }: PricingSectionProps) {
+export const PricingSection = memo(function PricingSection({
+  onSelectPlan,
+}: PricingSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const [inView, setInView] = useState(false);
 
   useEffect(() => {
     const el = sectionRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') {
-      setInView(true);
+      if (el) el.dataset.inView = 'true';
       return;
     }
 
     const observer = new IntersectionObserver(
       (entries) => {
-        setInView(entries.some((entry) => entry.isIntersecting));
+        el.dataset.inView = entries.some((entry) => entry.isIntersecting) ? 'true' : 'false';
       },
-      { rootMargin: '100px 0px', threshold: 0.01 }
+      { rootMargin: '120px 0px', threshold: 0.01 }
     );
 
     observer.observe(el);
@@ -678,17 +647,17 @@ export function PricingSection({ onSelectPlan }: PricingSectionProps) {
     <section
       id="pricing"
       ref={sectionRef}
-      data-in-view={inView ? 'true' : 'false'}
-      className="relative bg-[#050810]/70 pt-14 sm:pt-20 pb-14 sm:pb-20 scroll-mt-20 sm:scroll-mt-24 [contain:layout_style]"
+      data-in-view="false"
+      className="relative bg-[#050810]/70 pt-14 sm:pt-20 pb-16 sm:pb-20 scroll-mt-20 sm:scroll-mt-24 overflow-x-clip"
     >
       <div className="relative mx-auto max-w-[1280px] px-5 sm:px-8">
-        {/* Section Heading — One-Time ~2s Numeric & Symbol Transformation into "Pricing" */}
+        {/* Section Heading — One-Time Numeric & Symbol Transformation into "Pricing" */}
         <div className="max-w-3xl mb-10 sm:mb-14">
           <PricingCipherHeading />
         </div>
 
         {/* Three 3D Interactive Metallic Pricing Cards */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-7 lg:gap-6 items-stretch pt-2">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-9 lg:gap-6 items-stretch pt-3 sm:pt-2">
           {PRICING_PLANS.map((plan, index) => (
             <PricingCard3D
               key={plan.id}
@@ -706,4 +675,4 @@ export function PricingSection({ onSelectPlan }: PricingSectionProps) {
       />
     </section>
   );
-}
+});

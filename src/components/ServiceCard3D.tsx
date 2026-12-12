@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, type PointerEvent } from 'react';
+import { memo, useCallback, useEffect, useRef, type PointerEvent } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { ServiceCard } from '../data/siteData';
 import { CINEMATIC_EASE } from './CinematicReveal';
@@ -24,7 +24,10 @@ const FLOAT_TIMINGS = [
  * - Soft, diffused Glacier Blue atmospheric glow behind and along card edges.
  * - 100% GPU-composited (zero filter: blur() per-frame cost, cached bounding rect on enter).
  */
-export function ServiceCard3D({ service, index }: ServiceCard3DProps) {
+export const ServiceCard3D = memo(function ServiceCard3D({
+  service,
+  index,
+}: ServiceCard3DProps) {
   const prefersReducedMotion = useReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -35,7 +38,6 @@ export function ServiceCard3D({ service, index }: ServiceCard3DProps) {
 
   const rectRef = useRef<DOMRect | null>(null);
   const rafRef = useRef<number>(0);
-  const touchResetTimerRef = useRef<number>(0);
   const reducedMotionRef = useRef<boolean>(false);
 
   const stateRef = useRef({
@@ -58,7 +60,6 @@ export function ServiceCard3D({ service, index }: ServiceCard3DProps) {
     return () => {
       mq.removeEventListener('change', onChange);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      if (touchResetTimerRef.current) window.clearTimeout(touchResetTimerRef.current);
     };
   }, []);
 
@@ -158,10 +159,6 @@ export function ServiceCard3D({ service, index }: ServiceCard3DProps) {
   );
 
   const resetTilt = useCallback(() => {
-    if (touchResetTimerRef.current) {
-      window.clearTimeout(touchResetTimerRef.current);
-      touchResetTimerRef.current = 0;
-    }
     rectRef.current = null;
     stateRef.current.targetX = 0;
     stateRef.current.targetY = 0;
@@ -182,41 +179,32 @@ export function ServiceCard3D({ service, index }: ServiceCard3DProps) {
 
   const handlePointerMove = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
-      if (e.pointerType === 'touch') {
-        if (!rectRef.current) return;
-        updatePointer(e, 0.85);
-        return;
-      }
+      if (e.pointerType === 'touch') return;
       updatePointer(e, 1);
     },
     [updatePointer]
   );
 
-  const handlePointerDown = useCallback(
+  const handlePointerLeave = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
-      if (e.pointerType !== 'touch') return;
-      if (touchResetTimerRef.current) {
-        window.clearTimeout(touchResetTimerRef.current);
-        touchResetTimerRef.current = 0;
-      }
-      if (stageRef.current) {
-        rectRef.current = stageRef.current.getBoundingClientRect();
-      }
-      updatePointer(e, 0.85);
-    },
-    [updatePointer]
-  );
-
-  const handlePointerUp = useCallback(
-    (e: PointerEvent<HTMLDivElement>) => {
-      if (e.pointerType !== 'touch') return;
-      if (touchResetTimerRef.current) window.clearTimeout(touchResetTimerRef.current);
-      touchResetTimerRef.current = window.setTimeout(resetTilt, 180);
+      if (e.pointerType === 'touch') return;
+      resetTilt();
     },
     [resetTilt]
   );
 
-  const handlePointerCancel = useCallback(
+  const handlePointerDown = useCallback(
+    (e: PointerEvent<HTMLDivElement>) => {
+      if (e.pointerType !== 'touch') return;
+      if (stageRef.current) {
+        rectRef.current = stageRef.current.getBoundingClientRect();
+      }
+      updatePointer(e, 0.68);
+    },
+    [updatePointer]
+  );
+
+  const handlePointerUpOrCancel = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
       if (e.pointerType !== 'touch') return;
       resetTilt();
@@ -250,11 +238,11 @@ export function ServiceCard3D({ service, index }: ServiceCard3DProps) {
           ref={stageRef}
           onPointerEnter={handlePointerEnter}
           onPointerMove={handlePointerMove}
-          onPointerLeave={resetTilt}
+          onPointerLeave={handlePointerLeave}
           onPointerDown={handlePointerDown}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerCancel}
-          className="pricing-3d-stage relative flex flex-1 flex-col"
+          onPointerUp={handlePointerUpOrCancel}
+          onPointerCancel={handlePointerUpOrCancel}
+          className="interactive-3d-stage relative flex flex-1 flex-col"
         >
           {/* Soft Diffused Glacier Blue Atmospheric Glow Behind & Around Card (Zero filter: blur!) */}
           <div
@@ -270,22 +258,21 @@ export function ServiceCard3D({ service, index }: ServiceCard3DProps) {
           {/* 3D Interactive Service Card */}
           <article
             ref={cardRef}
-            className="pricing-3d-card relative flex flex-1 flex-col rounded-[24px] p-6 sm:p-8 min-h-[200px] sm:min-h-[230px]"
+            className="interactive-3d-card relative flex flex-1 flex-col rounded-[24px] p-6 sm:p-8 min-h-[200px] sm:min-h-[230px]"
           >
             {/* Outer 1.5px Illuminated Border Frame + Inner Surface Shell (Zero mask-composite!) */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-[24px] overflow-hidden bg-[#8EC5FC]/24"
-              style={{ transform: 'translateZ(0px)' }}
+              className="pricing-layer-shell pointer-events-none absolute inset-0 rounded-[24px] overflow-hidden bg-[#8EC5FC]/24"
             >
-              {/* GPU-translated Glacier Blue border spotlight (right-sized for mobile & desktop) */}
+              {/* GPU-translated Glacier Blue border spotlight */}
               <div
                 ref={rimSpotRef}
                 className="gpu-rim-spot-glacier absolute left-1/2 top-1/2 h-[240px] w-[240px] -ml-[120px] -mt-[120px] sm:h-[340px] sm:w-[340px] sm:-ml-[170px] sm:-mt-[170px] opacity-0"
               />
 
               {/* Inner card obsidian + Glacier Blue surface inset 1.5px */}
-              <div className="service-card-surface absolute inset-[1.5px] rounded-[22.5px] overflow-hidden [contain:paint]">
+              <div className="service-card-surface absolute inset-[1.5px] rounded-[22.5px] overflow-hidden lg:[contain:paint]">
                 {/* GPU-translated subtle specular reflection */}
                 <div
                   ref={glareSpotRef}
@@ -297,8 +284,7 @@ export function ServiceCard3D({ service, index }: ServiceCard3DProps) {
             {/* Layered 3D Service Content (Preserved Verbatim) */}
             <div
               ref={contentRef}
-              className="relative z-10 flex flex-1 flex-col justify-between"
-              style={{ transform: 'translate3d(0px, 0px, 18px)' }}
+              className="card-layer-3d-content relative z-10 flex flex-1 flex-col justify-between"
             >
               <span className="font-mono text-xs text-[#8EC5FC]/85 tabular-nums mb-6">
                 {service.number}
@@ -318,4 +304,4 @@ export function ServiceCard3D({ service, index }: ServiceCard3DProps) {
       </div>
     </motion.div>
   );
-}
+});

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, type PointerEvent } from 'react';
+import { memo, useCallback, useEffect, useRef, type PointerEvent } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { ProcessStep } from '../data/siteData';
 import { CINEMATIC_EASE } from './CinematicReveal';
@@ -16,7 +16,10 @@ const REVEAL_VIEWPORT = { once: true, amount: 0.16 } as const;
  *   pre-feathered dimensional shadow, and GPU-composited Glacier Blue surface lighting.
  * - Preserves exact text, typography, spacing, and responsive 12-column grid layout.
  */
-export function ProcessStepItem({ step, index }: ProcessStepItemProps) {
+export const ProcessStepItem = memo(function ProcessStepItem({
+  step,
+  index,
+}: ProcessStepItemProps) {
   const prefersReducedMotion = useReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -25,7 +28,6 @@ export function ProcessStepItem({ step, index }: ProcessStepItemProps) {
 
   const rectRef = useRef<DOMRect | null>(null);
   const rafRef = useRef<number>(0);
-  const touchResetTimerRef = useRef<number>(0);
   const reducedMotionRef = useRef<boolean>(false);
 
   const stateRef = useRef({
@@ -48,7 +50,6 @@ export function ProcessStepItem({ step, index }: ProcessStepItemProps) {
     return () => {
       mq.removeEventListener('change', handleChange);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      if (touchResetTimerRef.current) window.clearTimeout(touchResetTimerRef.current);
     };
   }, []);
 
@@ -132,10 +133,6 @@ export function ProcessStepItem({ step, index }: ProcessStepItemProps) {
   );
 
   const resetLift = useCallback(() => {
-    if (touchResetTimerRef.current) {
-      window.clearTimeout(touchResetTimerRef.current);
-      touchResetTimerRef.current = 0;
-    }
     rectRef.current = null;
     stateRef.current.targetX = 0;
     stateRef.current.targetY = 0;
@@ -156,41 +153,32 @@ export function ProcessStepItem({ step, index }: ProcessStepItemProps) {
 
   const handlePointerMove = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
-      if (e.pointerType === 'touch') {
-        if (!rectRef.current) return;
-        updatePointer(e, 0.85);
-        return;
-      }
+      if (e.pointerType === 'touch') return;
       updatePointer(e, 1);
     },
     [updatePointer]
   );
 
-  const handlePointerDown = useCallback(
+  const handlePointerLeave = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
-      if (e.pointerType !== 'touch') return;
-      if (touchResetTimerRef.current) {
-        window.clearTimeout(touchResetTimerRef.current);
-        touchResetTimerRef.current = 0;
-      }
-      if (stageRef.current) {
-        rectRef.current = stageRef.current.getBoundingClientRect();
-      }
-      updatePointer(e, 0.85);
-    },
-    [updatePointer]
-  );
-
-  const handlePointerUp = useCallback(
-    (e: PointerEvent<HTMLDivElement>) => {
-      if (e.pointerType !== 'touch') return;
-      if (touchResetTimerRef.current) window.clearTimeout(touchResetTimerRef.current);
-      touchResetTimerRef.current = window.setTimeout(resetLift, 180);
+      if (e.pointerType === 'touch') return;
+      resetLift();
     },
     [resetLift]
   );
 
-  const handlePointerCancel = useCallback(
+  const handlePointerDown = useCallback(
+    (e: PointerEvent<HTMLDivElement>) => {
+      if (e.pointerType !== 'touch') return;
+      if (stageRef.current) {
+        rectRef.current = stageRef.current.getBoundingClientRect();
+      }
+      updatePointer(e, 0.72);
+    },
+    [updatePointer]
+  );
+
+  const handlePointerUpOrCancel = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
       if (e.pointerType !== 'touch') return;
       resetLift();
@@ -214,11 +202,11 @@ export function ProcessStepItem({ step, index }: ProcessStepItemProps) {
         ref={stageRef}
         onPointerEnter={handlePointerEnter}
         onPointerMove={handlePointerMove}
-        onPointerLeave={resetLift}
+        onPointerLeave={handlePointerLeave}
         onPointerDown={handlePointerDown}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerCancel}
-        className="pricing-3d-stage relative"
+        onPointerUp={handlePointerUpOrCancel}
+        onPointerCancel={handlePointerUpOrCancel}
+        className="interactive-3d-stage relative"
       >
         {/* Pre-Feathered Soft Dimensional Shadow Appearing Beneath Only the Hovered/Touched Step */}
         <div
@@ -240,8 +228,7 @@ export function ProcessStepItem({ step, index }: ProcessStepItemProps) {
           {/* Clipped GPU-Composited Cursor/Touch-Following Glacier Blue Surface Lighting */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-[20px] overflow-hidden [contain:paint]"
-            style={{ transform: 'translateZ(1px)' }}
+            className="pricing-layer-shell pointer-events-none absolute inset-0 rounded-[20px] overflow-hidden lg:[contain:paint]"
           >
             <div
               ref={glareRef}
@@ -249,10 +236,7 @@ export function ProcessStepItem({ step, index }: ProcessStepItemProps) {
             />
           </div>
 
-          <div
-            className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 items-baseline"
-            style={{ transform: 'translateZ(12px)' }}
-          >
+          <div className="process-layer-3d-content relative z-10 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 items-baseline">
             <div className="md:col-span-2">
               <span className="font-display font-mono tabular-nums text-4xl sm:text-6xl font-bold tracking-tighter text-[#CBE6FF] group-hover:text-white transition-colors duration-300">
                 {step.number}
@@ -275,4 +259,4 @@ export function ProcessStepItem({ step, index }: ProcessStepItemProps) {
       </div>
     </motion.div>
   );
-}
+});

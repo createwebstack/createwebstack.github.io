@@ -1,4 +1,5 @@
 import {
+  memo,
   useCallback,
   useEffect,
   useRef,
@@ -29,7 +30,7 @@ const DOCK_INFLUENCE_RADIUS = 152; // px horizontal Gaussian/cosine falloff
  *   on the left and BUILD YOUR WEBSITE on the right (no dock magnification on touch).
  * - Smoothly hides when reaching the final Contact section ("Ready to build your website?").
  */
-export function Navbar({
+export const Navbar = memo(function Navbar({
   onStartProject,
   visible,
   activeSection,
@@ -221,7 +222,7 @@ export function Navbar({
       }}
       transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
       style={{ pointerEvents: visible ? 'auto' : 'none' }}
-      className="fixed top-3.5 sm:top-5 inset-x-0 z-40 px-3 sm:px-6 transform-gpu"
+      className="fixed top-[calc(0.875rem+env(safe-area-inset-top))] sm:top-5 inset-x-0 z-40 px-3 sm:px-6 transform-gpu"
     >
       {/* ================================================================ */}
       {/* DESKTOP LIQUID GLASS FLOATING NAVIGATION ISLAND (macOS Dock Feel)*/}
@@ -320,4 +321,4 @@ export function Navbar({
       </div>
     </motion.header>
   );
-}
+});

@@ -12,6 +12,7 @@ export default function App() {
   const [projectModalOpen, setProjectModalOpen] = useState(false);
   const [selectedPlanId, setSelectedPlanId] = useState<PricingPlan['id'] | ''>('');
   const [afterIntro, setAfterIntro] = useState(false);
+  const [introSettled, setIntroSettled] = useState(false);
   const [hideNavForBottom, setHideNavForBottom] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('home');
 
@@ -39,16 +40,24 @@ export default function App() {
     restDelta: 0.0005,
   });
 
-  // Show the single Liquid Glass Navigation Island immediately upon entering the real Homepage
+  // Show the single Liquid Glass Navigation Island immediately upon entering the real Homepage,
+  // and release whole-page opacity/sticky intro compositing layers once intro settles.
   useMotionValueEvent(smoothProgress, 'change', (latest) => {
     setAfterIntro((prev) => {
       const next = latest >= 0.905;
       return prev === next ? prev : next;
     });
+    setIntroSettled((prev) => {
+      if (!prev && latest >= 0.965) return true;
+      if (prev && latest < 0.95) return false;
+      return prev;
+    });
   });
 
   useEffect(() => {
-    setAfterIntro(smoothProgress.get() >= 0.905);
+    const current = smoothProgress.get();
+    setAfterIntro(current >= 0.905);
+    setIntroSettled(current >= 0.965);
   }, [smoothProgress]);
 
   // Zero-layout-thrash IntersectionObserver: hide floating Liquid Glass navigation island
@@ -85,8 +94,9 @@ export default function App() {
     return () => observer.disconnect();
   }, []);
 
-  // Accurate, flicker-free active-section tracking anchored just below the fixed Liquid Glass nav.
-  // A section becomes active only once the visitor actually reaches it (both scrolling down & up).
+  // Accurate, flicker-free active-section tracking for desktop navigation links.
+  // Skipped on mobile (< 768px) where the mobile navbar hides section links, eliminating
+  // unnecessary scroll-time layout reads and state updates on Android/iOS phones.
   useEffect(() => {
     const trackedSections: Array<{ id: string; navId: string }> = [
       { id: 'home', navId: 'home' },
@@ -110,6 +120,7 @@ export default function App() {
 
     const evaluateActiveSection = () => {
       rafId = 0;
+      if (window.innerWidth < 768) return;
       if (performance.now() < navLockUntilRef.current) return;
 
       // Activation line sits cleanly below the fixed floating navbar (~135px–180px from top)
@@ -129,6 +140,7 @@ export default function App() {
     };
 
     const scheduleEvaluation = () => {
+      if (window.innerWidth < 768) return;
       if (rafId !== 0) return;
       rafId = requestAnimationFrame(evaluateActiveSection);
     };
@@ -185,6 +197,7 @@ export default function App() {
         containerRef={introRef}
         smoothProgress={smoothProgress}
         onStartProject={openProjectModal}
+        introSettled={introSettled}
       />
 
       {/* Single real CreateWebStack homepage (zero duplicate rendering) */}
@@ -192,6 +205,7 @@ export default function App() {
         onStartProject={openProjectModal}
         onSelectPlan={openProjectModalWithPlan}
         introProgress={smoothProgress}
+        introSettled={introSettled}
         contactRef={contactRef}
         footerRef={footerRef}
       />

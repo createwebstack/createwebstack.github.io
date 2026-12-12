@@ -57,14 +57,22 @@ export function MacBookBuilderScene({ progress }: MacBookBuilderSceneProps) {
   // Caps mobile zoom sensibly so smartphone GPUs stay locked at 60fps with zero texture blowup.
   useEffect(() => {
     let timer = 0;
+    let lastWidth = 0;
+    let lastHeight = 0;
 
-    const computeMetrics = () => {
+    const computeMetrics = (force = false) => {
       const shell = laptopShellRef.current;
       const screen = screenRef.current;
       if (!shell || !screen) return;
 
       const vw = window.innerWidth;
       const vh = window.innerHeight;
+      if (!force && lastWidth === vw && Math.abs(vh - lastHeight) < 120) {
+        return;
+      }
+      lastWidth = vw;
+      lastHeight = vh;
+
       const sw = Math.max(1, screen.offsetWidth);
       const sh = Math.max(1, screen.offsetHeight);
       const shellH = Math.max(1, shell.offsetHeight);
@@ -91,20 +99,31 @@ export function MacBookBuilderScene({ progress }: MacBookBuilderSceneProps) {
 
       const shiftY = isPortrait ? -14 : -10;
 
-      setZoomMetrics({
-        targetScale: Number(desiredScale.toFixed(2)),
-        shiftY,
-        screenOriginY: `${originYPercent.toFixed(1)}%`,
+      setZoomMetrics((prev) => {
+        const nextScale = Number(desiredScale.toFixed(2));
+        const nextOrigin = `${originYPercent.toFixed(1)}%`;
+        if (
+          prev.targetScale === nextScale &&
+          prev.shiftY === shiftY &&
+          prev.screenOriginY === nextOrigin
+        ) {
+          return prev;
+        }
+        return {
+          targetScale: nextScale,
+          shiftY,
+          screenOriginY: nextOrigin,
+        };
       });
     };
 
     const handleResize = () => {
       window.clearTimeout(timer);
-      timer = window.setTimeout(computeMetrics, 140);
+      timer = window.setTimeout(() => computeMetrics(false), 180);
     };
 
-    computeMetrics();
-    const rafId = requestAnimationFrame(computeMetrics);
+    computeMetrics(true);
+    const rafId = requestAnimationFrame(() => computeMetrics(true));
     window.addEventListener('resize', handleResize, { passive: true });
     return () => {
       cancelAnimationFrame(rafId);

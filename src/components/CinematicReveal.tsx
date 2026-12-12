@@ -1,17 +1,26 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 export const CINEMATIC_EASE = [0.22, 1, 0.36, 1] as const;
-export const CINEMATIC_VIEWPORT = { once: true, amount: 0.1 } as const;
+export const CINEMATIC_VIEWPORT = { once: true, amount: 0.06 } as const;
+
+function isMobileStaticViewport(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.innerWidth < 1024 ||
+    window.matchMedia('(hover: none), (pointer: coarse)').matches
+  );
+}
 
 /**
- * Reliable, once-only viewport reveal hook with built-in scroll-past & reduced-motion fallbacks.
- * - Triggers once as soon as the element enters (or has already been scrolled past) the viewport.
- * - Never clips text with clip-path and never leaves headings permanently stuck at opacity: 0.
- * - Automatically disconnects observers and listeners the instant it reveals.
+ * Reliable, zero-scroll-listener viewport reveal hook.
+ * - Uses IntersectionObserver with generous vertical rootMargin so headings & text
+ *   reveal smoothly when entering the screen without attaching per-element scroll handlers.
+ * - Supports `disabled` to render completely static content (e.g. mobile CTA/Footer).
  */
-function useReliableRevealOnce() {
+function useReliableRevealOnce(disabled: boolean) {
   const ref = useRef<HTMLDivElement>(null);
   const [revealed, setRevealed] = useState<boolean>(() => {
+    if (disabled) return true;
     if (typeof window === 'undefined') return true;
     if (typeof IntersectionObserver === 'undefined') return true;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
@@ -19,6 +28,10 @@ function useReliableRevealOnce() {
   });
 
   useEffect(() => {
+    if (disabled) {
+      setRevealed(true);
+      return;
+    }
     if (revealed) return;
     const el = ref.current;
     if (!el) return;
@@ -30,13 +43,8 @@ function useReliableRevealOnce() {
       setRevealed(true);
     };
 
-    const isInOrAboveViewport = () => {
-      const rect = el.getBoundingClientRect();
-      return rect.top <= window.innerHeight;
-    };
-
-    // If element is already visible or above current scroll position (e.g., anchor jump or fast scroll)
-    if (isInOrAboveViewport()) {
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= window.innerHeight + 80) {
       trigger();
       return;
     }
@@ -44,7 +52,7 @@ function useReliableRevealOnce() {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight) {
+          if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight + 80) {
             trigger();
             observer.disconnect();
             break;
@@ -52,56 +60,45 @@ function useReliableRevealOnce() {
         }
       },
       {
-        threshold: 0.01,
-        rootMargin: '0px 0px 0px 0px',
+        threshold: 0,
+        rootMargin: '80px 0px 80px 0px',
       }
     );
 
     observer.observe(el);
 
-    // Lightweight passive scroll fallback so ultra-fast scrolling or programmatic jumps never miss a heading
-    let scrollRaf = 0;
-    const onScroll = () => {
-      if (done || scrollRaf) return;
-      scrollRaf = requestAnimationFrame(() => {
-        scrollRaf = 0;
-        if (isInOrAboveViewport()) {
-          trigger();
-          observer.disconnect();
-          window.removeEventListener('scroll', onScroll);
-        }
-      });
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-
     return () => {
       observer.disconnect();
-      window.removeEventListener('scroll', onScroll);
-      if (scrollRaf) cancelAnimationFrame(scrollRaf);
     };
-  }, [revealed]);
+  }, [revealed, disabled]);
 
-  return { ref, revealed };
+  return { ref, revealed: disabled ? true : revealed };
 }
 
 interface CinematicHeadingProps {
   children: ReactNode;
   delay?: number;
   className?: string;
+  disableOnMobile?: boolean;
 }
 
 /**
- * Simple, reliable cinematic fade-in with subtle upward glide for section headings.
- * - Zero clip-path, zero complex transforms that could hide text.
- * - Pure GPU-composited opacity + translate3d over ~0.6s, finishing at full visibility.
+ * Reliable cinematic fade-in with subtle upward glide for section headings.
+ * - Preserves full cinematic reveal on both mobile and desktop everywhere except
+ *   sections explicitly marked `disableOnMobile` (CTA / Footer).
  */
 export function CinematicHeading({
   children,
   delay = 0,
   className = '',
+  disableOnMobile = false,
 }: CinematicHeadingProps) {
-  const { ref, revealed } = useReliableRevealOnce();
+  const skipAnimation = disableOnMobile && isMobileStaticViewport();
+  const { ref, revealed } = useReliableRevealOnce(skipAnimation);
+
+  if (skipAnimation) {
+    return <div className={className}>{children}</div>;
+  }
 
   return (
     <div
@@ -109,7 +106,9 @@ export function CinematicHeading({
       className={className}
       style={{
         opacity: revealed ? 1 : 0,
-        transform: revealed ? 'translate3d(0px, 0px, 0px)' : 'translate3d(0px, 18px, 0px)',
+        transform: revealed
+          ? 'translate3d(0px, 0px, 0px)'
+          : 'translate3d(0px, 18px, 0px)',
         transitionProperty: 'opacity, transform',
         transitionDuration: '600ms, 640ms',
         transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
@@ -125,17 +124,24 @@ interface CinematicSubtextProps {
   children: ReactNode;
   delay?: number;
   className?: string;
+  disableOnMobile?: boolean;
 }
 
 /**
- * Staggered fade-in and subtle upward glide for supporting text and CTAs.
+ * Staggered fade-in and subtle upward glide for supporting text.
  */
 export function CinematicSubtext({
   children,
   delay = 0.12,
   className = '',
+  disableOnMobile = false,
 }: CinematicSubtextProps) {
-  const { ref, revealed } = useReliableRevealOnce();
+  const skipAnimation = disableOnMobile && isMobileStaticViewport();
+  const { ref, revealed } = useReliableRevealOnce(skipAnimation);
+
+  if (skipAnimation) {
+    return <div className={className}>{children}</div>;
+  }
 
   return (
     <div
@@ -143,7 +149,9 @@ export function CinematicSubtext({
       className={className}
       style={{
         opacity: revealed ? 1 : 0,
-        transform: revealed ? 'translate3d(0px, 0px, 0px)' : 'translate3d(0px, 14px, 0px)',
+        transform: revealed
+          ? 'translate3d(0px, 0px, 0px)'
+          : 'translate3d(0px, 14px, 0px)',
         transitionProperty: 'opacity, transform',
         transitionDuration: '560ms, 600ms',
         transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',

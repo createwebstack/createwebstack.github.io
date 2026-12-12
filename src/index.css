@@ -12,10 +12,11 @@
     background-color: #000000;
     color: #ffffff;
     font-family: var(--font-sans);
+    overflow-x: clip;
   }
 
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
     background-color: #000000;
     color: #ffffff;
   }
@@ -73,11 +74,16 @@
     0 12px 32px rgba(0, 0, 0, 0.56);
 }
 
-/* Slightly lighter glass blur on mobile viewports keeps 60fps touch scrolling on iOS/Android */
+/* Lightweight frosted glass on mobile avoids Android full-screen blur repaints during scroll */
 @media (max-width: 767px) {
   .liquid-glass {
-    backdrop-filter: blur(12px) saturate(140%);
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    background: linear-gradient(
+      180deg,
+      rgba(22, 29, 44, 0.9) 0%,
+      rgba(10, 14, 22, 0.94) 100%
+    );
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
 }
 
@@ -242,18 +248,150 @@ html[data-perf-tier="low"] .liquid-glass {
     inset 0 -1px 0 rgba(216, 174, 82, 0.2);
 }
 
-/* 3D Interactive Stage & Card Slab */
-.pricing-3d-stage {
+/* Stable small-viewport-height utilities (immune to Android/iOS URL-bar height shifts) */
+.intro-scroll-track {
+  height: 560vh;
+  height: 560svh;
+}
+
+.intro-sticky-viewport {
+  height: 100vh;
+  height: 100svh;
+}
+
+.landing-overlap-intro {
+  margin-top: -100vh;
+  margin-top: -100svh;
+}
+
+.hero-viewport-min {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* ========================================================================= */
+/* INTERACTIVE 3D CARDS (What We Do, Our Work, Why CreateWebStack, Process)  */
+/* Works smoothly on BOTH desktop and mobile viewports.                      */
+/* ========================================================================= */
+.interactive-3d-stage {
   perspective: 1180px;
   perspective-origin: 50% 50%;
 }
 
-.pricing-3d-card {
+.interactive-3d-card {
   transform-style: preserve-3d;
   touch-action: pan-y;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
   -webkit-tap-highlight-color: transparent;
+}
+
+.card-layer-3d-content {
+  transform: translate3d(0px, 0px, 18px);
+}
+
+.card-layer-3d-preview {
+  transform: translate3d(0px, 0px, 22px);
+}
+
+.card-layer-3d-number {
+  transform: translate3d(0px, 0px, 24px);
+}
+
+.card-layer-3d-copy {
+  transform: translate3d(0px, 0px, 16px);
+}
+
+.process-layer-3d-content {
+  transform: translateZ(12px);
+}
+
+/* ========================================================================= */
+/* PRICING 3D STAGE & CARD SLAB                                              */
+/* - Desktop fine-pointer devices: full 3D perspective & preserve-3d Z-depth.*/
+/* - Mobile / touch devices: completely flat & static with zero movement.    */
+/* ========================================================================= */
+.pricing-3d-stage {
+  perspective: none;
+}
+
+.pricing-3d-card {
+  transform-style: flat;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pricing-layer-content,
+.pricing-layer-badge,
+.pricing-layer-cws-wrap,
+.pricing-layer-cws-back,
+.pricing-layer-cws-shadow {
+  transform: none;
+}
+
+.pricing-layer-badge {
+  transform: translateX(-50%);
+}
+
+.pricing-layer-cws-wrap {
+  transform: rotate(-3deg);
+}
+
+.pricing-layer-cws-back {
+  transform: translate(2px, 3px);
+}
+
+.pricing-layer-cws-shadow {
+  transform: translate(-2px, 8px) scale(0.96);
+}
+
+.pricing-ambient-shadow {
+  transform: none;
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .pricing-3d-stage {
+    perspective: 1180px;
+    perspective-origin: 50% 50%;
+  }
+
+  .pricing-3d-card {
+    transform-style: preserve-3d;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+
+  .pricing-3d-preserve {
+    transform-style: preserve-3d;
+  }
+
+  .pricing-ambient-shadow {
+    transform: translate3d(0px, 14px, 0px) scale(0.96);
+  }
+
+  .pricing-layer-shell {
+    transform: translateZ(0px);
+  }
+
+  .pricing-layer-content {
+    transform: translateZ(18px);
+  }
+
+  .pricing-layer-badge {
+    transform: translateX(-50%) translateZ(30px);
+  }
+
+  .pricing-layer-cws-wrap {
+    transform: translate3d(0px, 0px, 38px) rotateX(7deg) rotateY(-11deg) rotateZ(-4deg);
+  }
+
+  .pricing-layer-cws-back {
+    transform: translateZ(-3.5px);
+  }
+
+  .pricing-layer-cws-shadow {
+    transform: translate3d(-4px, 12px, 6px) scale(0.96);
+  }
 }
 
 /* ========================================================================= */
@@ -847,6 +985,74 @@ html[data-perf-tier="low"] .liquid-glass {
   box-shadow:
     inset 0 1px 0 rgba(226, 242, 255, 0.24),
     inset 0 -1px 0 rgba(142, 197, 252, 0.12);
+}
+
+/* ========================================================================= */
+/* MOBILE PRICING STABILITY ONLY (Preserves Bronze, Silver & Gold Metallic   */
+/* Identity with Static Brushed Borders & Zero Movement on Mobile Pricing;   */
+/* All Other Sections Keep Full Mobile Animations!)                          */
+/* ========================================================================= */
+@media (max-width: 1023px), (hover: none), (pointer: coarse) {
+  .pricing-3d-card {
+    transform: none !important;
+  }
+
+  /* Replace spinning conic-gradient textures on mobile Pricing cards with crisp,
+     static brushed metallic border gradients */
+  .pricing-orbit-spinner {
+    animation: none !important;
+    inset: 0 !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    aspect-ratio: auto !important;
+    margin: 0 !important;
+  }
+
+  .pricing-orbit-spinner-bronze {
+    background: linear-gradient(
+      135deg,
+      rgba(248, 220, 192, 0.88) 0%,
+      rgba(184, 125, 82, 0.42) 32%,
+      rgba(116, 74, 44, 0.25) 56%,
+      rgba(232, 188, 150, 0.72) 100%
+    );
+  }
+
+  .pricing-orbit-spinner-silver {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.94) 0%,
+      rgba(196, 204, 216, 0.5) 34%,
+      rgba(120, 128, 140, 0.28) 58%,
+      rgba(242, 246, 252, 0.82) 100%
+    );
+  }
+
+  .pricing-orbit-spinner-gold {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 242, 190, 0.92) 0%,
+      rgba(208, 166, 78, 0.48) 34%,
+      rgba(128, 96, 36, 0.28) 58%,
+      rgba(248, 220, 144, 0.8) 100%
+    );
+  }
+
+  /* Keep Pricing cards & Pricing CTAs completely static on mobile */
+  .pricing-diagonal-shine,
+  .animate-cws-float,
+  .btn-metallic-sheen,
+  .most-chosen-badge-sheen {
+    animation: none !important;
+  }
+
+  .pricing-diagonal-shine,
+  .btn-metallic-sheen,
+  .most-chosen-badge-sheen {
+    opacity: 0 !important;
+  }
 }
 
 /* ========================================================================= */

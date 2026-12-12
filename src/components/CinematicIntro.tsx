@@ -1,4 +1,4 @@
-import type { RefObject } from 'react';
+import { memo, type RefObject } from 'react';
 import { motion, useTransform, type MotionValue } from 'motion/react';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
@@ -8,6 +8,7 @@ interface CinematicIntroProps {
   containerRef: RefObject<HTMLElement | null>;
   smoothProgress: MotionValue<number>;
   onStartProject: () => void;
+  introSettled?: boolean;
 }
 
 /**
@@ -15,12 +16,18 @@ interface CinematicIntroProps {
  * Outer section is strictly `pointer-events-none` so it NEVER intercepts clicks
  * over the real `#home` hero section once the visitor enters the homepage.
  */
-export function CinematicIntro({
+export const CinematicIntro = memo(function CinematicIntro({
   containerRef,
   smoothProgress,
   onStartProject,
+  introSettled = false,
 }: CinematicIntroProps) {
   const skipToHomepage = () => {
+    const homeEl = document.getElementById('home');
+    if (homeEl) {
+      homeEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
     const el = containerRef.current;
     if (!el) return;
     const targetY = el.offsetTop + el.offsetHeight - window.innerHeight + 8;
@@ -72,16 +79,19 @@ export function CinematicIntro({
     <section
       ref={containerRef}
       aria-label="CreateWebStack cinematic opening experience"
-      className="pointer-events-none relative z-30 h-[560vh] bg-transparent text-white"
+      className="pointer-events-none relative z-30 intro-scroll-track bg-transparent text-white"
     >
       <motion.div
-        style={{ opacity: stageOpacity }}
-        className="pointer-events-none sticky top-0 h-screen w-full overflow-hidden"
+        style={{
+          opacity: stageOpacity,
+          visibility: introSettled ? 'hidden' : 'visible',
+        }}
+        className="pointer-events-none sticky top-0 intro-sticky-viewport w-full overflow-hidden"
       >
         {/* Top Bar inside Opening Stage with Pill Skip Intro Button */}
         <motion.div
           style={{ opacity: topBarOpacity, pointerEvents: topBarPointerEvents }}
-          className="absolute top-0 inset-x-0 z-40 flex items-center justify-between px-5 sm:px-10 pt-5 sm:pt-6"
+          className="absolute top-0 inset-x-0 z-40 flex items-center justify-between px-5 sm:px-10 pt-[calc(1.25rem+env(safe-area-inset-top))] sm:pt-6"
         >
           <div className="flex items-center gap-2.5">
             <BrandLogo size="sm" />
@@ -225,4 +235,4 @@ export function CinematicIntro({
       </motion.div>
     </section>
   );
-}
+});

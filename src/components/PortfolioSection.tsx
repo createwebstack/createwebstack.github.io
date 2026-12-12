@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import { WORK_PROJECTS, type WorkProject } from '../data/siteData';
@@ -155,7 +155,10 @@ interface PortfolioCard3DProps {
  * - 100% GPU-composited border spotlight & surface glare (zero mask-composite, zero filter: blur).
  * - Caches bounding rect on pointerenter; preserves exact content, live previews, and URLs.
  */
-function PortfolioCard3D({ project, index }: PortfolioCard3DProps) {
+const PortfolioCard3D = memo(function PortfolioCard3D({
+  project,
+  index,
+}: PortfolioCard3DProps) {
   const prefersReducedMotion = useReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -167,7 +170,6 @@ function PortfolioCard3D({ project, index }: PortfolioCard3DProps) {
 
   const rectRef = useRef<DOMRect | null>(null);
   const rafRef = useRef<number>(0);
-  const touchResetTimerRef = useRef<number>(0);
   const reducedMotionRef = useRef<boolean>(false);
 
   const stateRef = useRef({
@@ -190,7 +192,6 @@ function PortfolioCard3D({ project, index }: PortfolioCard3DProps) {
     return () => {
       mq.removeEventListener('change', handleChange);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      if (touchResetTimerRef.current) window.clearTimeout(touchResetTimerRef.current);
     };
   }, []);
 
@@ -295,10 +296,6 @@ function PortfolioCard3D({ project, index }: PortfolioCard3DProps) {
   );
 
   const resetTilt = useCallback(() => {
-    if (touchResetTimerRef.current) {
-      window.clearTimeout(touchResetTimerRef.current);
-      touchResetTimerRef.current = 0;
-    }
     rectRef.current = null;
     stateRef.current.targetX = 0;
     stateRef.current.targetY = 0;
@@ -319,41 +316,32 @@ function PortfolioCard3D({ project, index }: PortfolioCard3DProps) {
 
   const handlePointerMove = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
-      if (e.pointerType === 'touch') {
-        if (!rectRef.current) return;
-        updateTargetFromPointer(e, 0.85);
-        return;
-      }
+      if (e.pointerType === 'touch') return;
       updateTargetFromPointer(e, 1);
     },
     [updateTargetFromPointer]
   );
 
-  const handlePointerDown = useCallback(
+  const handlePointerLeave = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
-      if (e.pointerType !== 'touch') return;
-      if (touchResetTimerRef.current) {
-        window.clearTimeout(touchResetTimerRef.current);
-        touchResetTimerRef.current = 0;
-      }
-      if (stageRef.current) {
-        rectRef.current = stageRef.current.getBoundingClientRect();
-      }
-      updateTargetFromPointer(e, 0.85);
-    },
-    [updateTargetFromPointer]
-  );
-
-  const handlePointerUp = useCallback(
-    (e: PointerEvent<HTMLDivElement>) => {
-      if (e.pointerType !== 'touch') return;
-      if (touchResetTimerRef.current) window.clearTimeout(touchResetTimerRef.current);
-      touchResetTimerRef.current = window.setTimeout(resetTilt, 190);
+      if (e.pointerType === 'touch') return;
+      resetTilt();
     },
     [resetTilt]
   );
 
-  const handlePointerCancel = useCallback(
+  const handlePointerDown = useCallback(
+    (e: PointerEvent<HTMLDivElement>) => {
+      if (e.pointerType !== 'touch') return;
+      if (stageRef.current) {
+        rectRef.current = stageRef.current.getBoundingClientRect();
+      }
+      updateTargetFromPointer(e, 0.65);
+    },
+    [updateTargetFromPointer]
+  );
+
+  const handlePointerUpOrCancel = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
       if (e.pointerType !== 'touch') return;
       resetTilt();
@@ -377,34 +365,33 @@ function PortfolioCard3D({ project, index }: PortfolioCard3DProps) {
         ref={stageRef}
         onPointerEnter={handlePointerEnter}
         onPointerMove={handlePointerMove}
-        onPointerLeave={resetTilt}
+        onPointerLeave={handlePointerLeave}
         onPointerDown={handlePointerDown}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerCancel}
-        className="pricing-3d-stage relative flex flex-1 flex-col"
+        onPointerUp={handlePointerUpOrCancel}
+        onPointerCancel={handlePointerUpOrCancel}
+        className="interactive-3d-stage relative flex flex-1 flex-col"
       >
         {/* Pre-Feathered Dimensional Ambient Shadow Shifting Opposite to Cursor/Touch */}
         <div
           ref={shadowRef}
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-x-4 -bottom-6 top-4 rounded-[36px] opacity-46"
+          className="pointer-events-none absolute -inset-x-3 -bottom-5 top-4 lg:-inset-x-4 lg:-bottom-6 z-0 rounded-[34px] lg:rounded-[36px] opacity-46"
           style={{
             background:
               'radial-gradient(ellipse 72% 66% at 50% 56%, rgba(142,197,252,0.18) 0%, rgba(12,18,30,0.52) 48%, transparent 76%)',
-            transform: 'translate3d(0px, 16px, 0px) scale(0.96)',
+            transform: 'translate3d(0px, 14px, 0px) scale(0.96)',
           }}
         />
 
         {/* Metallic 3D Showcase Card */}
         <article
           ref={cardRef}
-          className="pricing-3d-card group relative flex flex-1 flex-col rounded-[26px] p-4 sm:p-5"
+          className="interactive-3d-card group relative z-10 flex flex-1 flex-col rounded-[26px] p-4 sm:p-5"
         >
-          {/* GPU-Composited 1.5px Metallic Rim Shell + Inner Obsidian Surface */}
+          {/* GPU-Composited Metallic Rim Shell + Inner Obsidian Surface */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-[26px] overflow-hidden bg-[#8EC5FC]/28"
-            style={{ transform: 'translateZ(0px)' }}
+            className="pricing-layer-shell pointer-events-none absolute inset-0 rounded-[26px] overflow-hidden bg-[#8EC5FC]/28"
           >
             {/* Cursor/Touch-Illuminated Metallic Glacier Blue Edge Spotlight */}
             <div
@@ -413,8 +400,8 @@ function PortfolioCard3D({ project, index }: PortfolioCard3DProps) {
               style={{ opacity: 0 }}
             />
 
-            {/* Inner Machined Metallic Card Surface Inset 1.5px */}
-            <div className="portfolio-metallic-card absolute inset-[1.5px] rounded-[24.5px] overflow-hidden [contain:paint]">
+            {/* Inner Machined Metallic Card Surface Inset */}
+            <div className="portfolio-metallic-card absolute inset-[1.5px] rounded-[24.5px] overflow-hidden lg:[contain:paint]">
               <div
                 ref={glareRef}
                 className="gpu-glare-glacier absolute left-1/2 top-1/2 h-[340px] w-[340px] -ml-[170px] -mt-[170px] sm:h-[560px] sm:w-[560px] sm:-ml-[280px] sm:-mt-[280px]"
@@ -426,8 +413,7 @@ function PortfolioCard3D({ project, index }: PortfolioCard3DProps) {
           {/* Layered 3D Live Website Preview Frame */}
           <div
             ref={previewLayerRef}
-            className="relative z-10"
-            style={{ transform: 'translate3d(0px, 0px, 22px)' }}
+            className="card-layer-3d-preview relative z-10"
           >
             <LiveSitePreview project={project} />
           </div>
@@ -435,8 +421,7 @@ function PortfolioCard3D({ project, index }: PortfolioCard3DProps) {
           {/* Layered 3D Project Details & Aligned CTA */}
           <div
             ref={contentLayerRef}
-            className="relative z-10 flex flex-1 flex-col justify-between px-1.5 sm:px-2 pt-5 sm:pt-6 pb-1"
-            style={{ transform: 'translate3d(0px, 0px, 14px)' }}
+            className="card-layer-3d-content relative z-10 flex flex-1 flex-col justify-between px-1.5 sm:px-2 pt-5 sm:pt-6 pb-1"
           >
             <div>
               {/* Clean Unboxed Typographic Metadata */}
@@ -473,17 +458,17 @@ function PortfolioCard3D({ project, index }: PortfolioCard3DProps) {
       </div>
     </motion.div>
   );
-}
+});
 
 /**
  * Our Work — Premium two-project agency portfolio showcasing real published websites
  * with interactive 3D metallic depth and layered preview parallax.
  */
-export function PortfolioSection() {
+export const PortfolioSection = memo(function PortfolioSection() {
   return (
     <section
       id="work"
-      className="relative bg-[#060912]/68 pt-14 sm:pt-20 pb-12 sm:pb-16 scroll-mt-20 sm:scroll-mt-24 [contain:layout_style]"
+      className="relative bg-[#060912]/68 pt-14 sm:pt-20 pb-12 sm:pb-16 scroll-mt-20 sm:scroll-mt-24 overflow-x-clip"
     >
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
         <div className="max-w-3xl mb-9 sm:mb-12">
@@ -512,4 +497,4 @@ export function PortfolioSection() {
       />
     </section>
   );
-}
+});

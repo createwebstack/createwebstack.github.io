@@ -131,8 +131,8 @@ export function CosmicBackground() {
       profile = getDevicePerformanceProfile();
       const nextW = window.innerWidth;
       const nextH = window.innerHeight;
-      // Ignore tiny mobile URL-bar height micro-shifts if width is unchanged
-      if (nextW === width && Math.abs(nextH - height) < 80 && particles.length > 0) {
+      // Ignore mobile URL-bar height shifts if width is unchanged
+      if (nextW === width && Math.abs(nextH - height) < 120 && particles.length > 0) {
         return;
       }
       width = nextW;
@@ -140,8 +140,6 @@ export function CosmicBackground() {
       dpr = Math.min(window.devicePixelRatio || 1, profile.maxDpr);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       createParticles();
     };
@@ -180,7 +178,7 @@ export function CosmicBackground() {
 
     const handleResizeDebounced = () => {
       window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(resize, 140);
+      resizeTimer = window.setTimeout(resize, 160);
     };
 
     const drawStaticFrame = () => {
@@ -196,7 +194,10 @@ export function CosmicBackground() {
     };
 
     const render = (now: number) => {
-      if (!isRunning) return;
+      if (!isRunning) {
+        rafId = 0;
+        return;
+      }
 
       const elapsed = now - lastTime;
       if (profile.minFrameIntervalMs > 0 && elapsed < profile.minFrameIntervalMs) {

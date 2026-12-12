@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, type PointerEvent } from 'react';
+import { memo, useCallback, useEffect, useRef, type PointerEvent } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { WhyCard } from '../data/siteData';
 import { CINEMATIC_EASE } from './CinematicReveal';
@@ -26,7 +26,11 @@ const WHY_FLOAT_TIMINGS = [
  *   and dual-plane parallax (number index floats ahead of title & copy).
  * - Works smoothly on desktop mouse hover and mobile touch without blocking vertical scroll.
  */
-export function WhyCard3D({ card, index, compact = false }: WhyCard3DProps) {
+export const WhyCard3D = memo(function WhyCard3D({
+  card,
+  index,
+  compact = false,
+}: WhyCard3DProps) {
   const prefersReducedMotion = useReducedMotion();
 
   const stageRef = useRef<HTMLDivElement>(null);
@@ -40,7 +44,6 @@ export function WhyCard3D({ card, index, compact = false }: WhyCard3DProps) {
 
   const rectRef = useRef<DOMRect | null>(null);
   const rafRef = useRef<number>(0);
-  const touchResetTimerRef = useRef<number>(0);
   const reducedMotionRef = useRef<boolean>(false);
 
   const stateRef = useRef({
@@ -63,7 +66,6 @@ export function WhyCard3D({ card, index, compact = false }: WhyCard3DProps) {
     return () => {
       mq.removeEventListener('change', onChange);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      if (touchResetTimerRef.current) window.clearTimeout(touchResetTimerRef.current);
     };
   }, []);
 
@@ -177,10 +179,6 @@ export function WhyCard3D({ card, index, compact = false }: WhyCard3DProps) {
   );
 
   const resetTilt = useCallback(() => {
-    if (touchResetTimerRef.current) {
-      window.clearTimeout(touchResetTimerRef.current);
-      touchResetTimerRef.current = 0;
-    }
     rectRef.current = null;
     stateRef.current.targetX = 0;
     stateRef.current.targetY = 0;
@@ -201,41 +199,32 @@ export function WhyCard3D({ card, index, compact = false }: WhyCard3DProps) {
 
   const handlePointerMove = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
-      if (e.pointerType === 'touch') {
-        if (!rectRef.current) return;
-        updatePointer(e, 0.85);
-        return;
-      }
+      if (e.pointerType === 'touch') return;
       updatePointer(e, 1);
     },
     [updatePointer]
   );
 
-  const handlePointerDown = useCallback(
+  const handlePointerLeave = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
-      if (e.pointerType !== 'touch') return;
-      if (touchResetTimerRef.current) {
-        window.clearTimeout(touchResetTimerRef.current);
-        touchResetTimerRef.current = 0;
-      }
-      if (stageRef.current) {
-        rectRef.current = stageRef.current.getBoundingClientRect();
-      }
-      updatePointer(e, 0.85);
-    },
-    [updatePointer]
-  );
-
-  const handlePointerUp = useCallback(
-    (e: PointerEvent<HTMLDivElement>) => {
-      if (e.pointerType !== 'touch') return;
-      if (touchResetTimerRef.current) window.clearTimeout(touchResetTimerRef.current);
-      touchResetTimerRef.current = window.setTimeout(resetTilt, 180);
+      if (e.pointerType === 'touch') return;
+      resetTilt();
     },
     [resetTilt]
   );
 
-  const handlePointerCancel = useCallback(
+  const handlePointerDown = useCallback(
+    (e: PointerEvent<HTMLDivElement>) => {
+      if (e.pointerType !== 'touch') return;
+      if (stageRef.current) {
+        rectRef.current = stageRef.current.getBoundingClientRect();
+      }
+      updatePointer(e, 0.68);
+    },
+    [updatePointer]
+  );
+
+  const handlePointerUpOrCancel = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
       if (e.pointerType !== 'touch') return;
       resetTilt();
@@ -269,11 +258,11 @@ export function WhyCard3D({ card, index, compact = false }: WhyCard3DProps) {
           ref={stageRef}
           onPointerEnter={handlePointerEnter}
           onPointerMove={handlePointerMove}
-          onPointerLeave={resetTilt}
+          onPointerLeave={handlePointerLeave}
           onPointerDown={handlePointerDown}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerCancel}
-          className="pricing-3d-stage relative flex flex-1 flex-col"
+          onPointerUp={handlePointerUpOrCancel}
+          onPointerCancel={handlePointerUpOrCancel}
+          className="interactive-3d-stage relative flex flex-1 flex-col"
         >
           {/* Pre-Feathered Layered Glacier Blue Atmospheric Glow Behind Card */}
           <div
@@ -290,7 +279,7 @@ export function WhyCard3D({ card, index, compact = false }: WhyCard3DProps) {
           {/* 3D Interactive Why Card Slab */}
           <article
             ref={cardRef}
-            className={`pricing-3d-card relative flex flex-1 flex-col justify-between ${
+            className={`interactive-3d-card relative flex flex-1 flex-col justify-between ${
               compact
                 ? 'rounded-[22px] p-5 min-h-[142px]'
                 : 'rounded-[24px] p-8 min-h-[185px]'
@@ -299,10 +288,9 @@ export function WhyCard3D({ card, index, compact = false }: WhyCard3DProps) {
             {/* Outer 1.5px Crystalline Glacier Blue Border Frame + Layered Obsidian Surface */}
             <div
               aria-hidden="true"
-              className={`pointer-events-none absolute inset-0 overflow-hidden bg-gradient-to-br from-[#CBE6FF]/34 via-[#8EC5FC]/18 to-white/10 ${
+              className={`pricing-layer-shell pointer-events-none absolute inset-0 overflow-hidden bg-gradient-to-br from-[#CBE6FF]/34 via-[#8EC5FC]/18 to-white/10 ${
                 compact ? 'rounded-[22px]' : 'rounded-[24px]'
               }`}
-              style={{ transform: 'translateZ(0px)' }}
             >
               {/* GPU-translated crystalline edge spotlight */}
               <div
@@ -312,7 +300,7 @@ export function WhyCard3D({ card, index, compact = false }: WhyCard3DProps) {
 
               {/* Inner machined obsidian-glass surface inset 1.5px */}
               <div
-                className={`why-card-surface absolute inset-[1.5px] overflow-hidden [contain:paint] ${
+                className={`why-card-surface absolute inset-[1.5px] overflow-hidden lg:[contain:paint] ${
                   compact ? 'rounded-[20.5px]' : 'rounded-[22.5px]'
                 }`}
               >
@@ -338,18 +326,16 @@ export function WhyCard3D({ card, index, compact = false }: WhyCard3DProps) {
             {/* Dual-Plane Parallax Content (Preserved Verbatim) */}
             <span
               ref={numberRef}
-              className={`relative z-10 inline-block w-fit font-mono text-xs text-[#8EC5FC]/90 tabular-nums ${
+              className={`card-layer-3d-number relative z-10 inline-block w-fit font-mono text-xs text-[#8EC5FC]/90 tabular-nums ${
                 compact ? 'mb-3.5' : 'mb-6'
               }`}
-              style={{ transform: 'translate3d(0px, 0px, 24px)' }}
             >
               {card.number}
             </span>
 
             <div
               ref={copyRef}
-              className="relative z-10"
-              style={{ transform: 'translate3d(0px, 0px, 16px)' }}
+              className="card-layer-3d-copy relative z-10"
             >
               <h3
                 className={`font-display font-bold tracking-tight text-white ${
@@ -371,4 +357,4 @@ export function WhyCard3D({ card, index, compact = false }: WhyCard3DProps) {
       </div>
     </motion.div>
   );
-}
+});
